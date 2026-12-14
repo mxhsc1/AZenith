@@ -2215,7 +2215,7 @@ private fun PreferencedTweaksSubPane(
 }
 
 // ---------------------------------------------------------------------------
-// Subpane 4: MediaTek FPSGO & GED
+// Subpane 4: MediaTek FPSGO
 // ---------------------------------------------------------------------------
 @Composable
 private fun FpsGoSubPane(
@@ -2227,13 +2227,11 @@ private fun FpsGoSubPane(
     RegisterGamepadActions(columnScrollState = scrollState)
 
     var fpsgoState by remember { mutableStateOf(false) }
-    var fpsgedState by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) {
             val cfg = ConfigUtils.load()
             fpsgoState = cfg.useFpsgo
-            fpsgedState = cfg.fpsged
         }
     }
 
@@ -2269,19 +2267,7 @@ private fun FpsGoSubPane(
                     fpsgoState = isChecked
                     ConfigUtils.setBool("use_fpsgo", isChecked)
                 },
-                shape = blockTopShape
-            )
-
-            SettingsSwitchCard(
-                icon = Icons.Rounded.Speed,
-                title = stringResource(R.string.fpsgo_ged),
-                summary = stringResource(R.string.fpsgo_ged_desc),
-                checked = fpsgedState,
-                onCheckedChange = { isChecked ->
-                    fpsgedState = isChecked
-                    ConfigUtils.setBool("fpsged", isChecked)
-                },
-                shape = blockBottomShape
+                shape = blockSingleShape
             )
         }
     }

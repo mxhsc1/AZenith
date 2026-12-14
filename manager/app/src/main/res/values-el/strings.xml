@@ -110,8 +110,6 @@
     <string name="experimental_empty_title">No experiments yet</string>
     <string name="experimental_menu_desc">Try preview features that are still in development</string>
     <string name="fingerprint">Δακτυλικό αποτύπωμα</string>
-    <string name="fpsgo_ged">Παράμετροι FPSGO και GED</string>
-    <string name="fpsgo_ged_desc">Εφαρμογή βελτιστοποιημένων παραμέτρων FPSGO και GED</string>
     <string name="freq_offset">Μετατόπιση συχνότητας</string>
     <string name="filter_games">Παιχνίδια</string>
     <string name="filter_enabled">Ενεργοποιημένο</string>

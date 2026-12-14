@@ -582,15 +582,6 @@ object SearchIndex {
             group = SearchGroup.FpsGo,
             target = SearchTarget.Route("fpsgoscreen")
         ),
-        SearchEntry(
-            id = "fpsgo.ged",
-            titleRes = R.string.fpsgo_ged,
-            summaryRes = R.string.fpsgo_ged_desc,
-            icon = Icons.Rounded.Speed,
-            group = SearchGroup.FpsGo,
-            target = SearchTarget.Route("fpsgoscreen"),
-            keywordsRes = listOf(R.string.str_fpsgo_frame_per_second_go_is_a)
-        ),
 
         // --- Preference tweaks --------------------------------------------
         SearchEntry(

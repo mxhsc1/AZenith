@@ -56,5 +56,9 @@ STATE=$(getprop sys.azenith.state)
 # Exec Binder Companion Daemon
 "$BIN_MON"
 
+# HyperEnhanced (memory, codec, thermal, touch, net, boot config watchers). Starts its own background
+# processes and returns at once. touch hyperenhanced/disable to switch it off without removing AZenith.
+[ -f "$MODDIR/hyperenhanced/service.sh" ] && sh "$MODDIR/hyperenhanced/service.sh" >/dev/null 2>&1
+
 # Run AZenith service
 sleep 1 && exec "$BIN_SVC" --run

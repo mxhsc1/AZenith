@@ -110,8 +110,6 @@
     <string name="experimental_empty_title">No experiments yet</string>
     <string name="experimental_menu_desc">Try preview features that are still in development</string>
     <string name="fingerprint">ស្នាមម្រាមដៃ</string>
-    <string name="fpsgo_ged">ប៉ារ៉ាម៉ែត្រ FPSGO និង GED</string>
-    <string name="fpsgo_ged_desc">អនុវត្តតម្លៃបង្កើនប្រសិទ្ធិភាពនៃ FPSGO និង GED</string>
     <string name="freq_offset">អុហ្វសិតប្រេកង់</string>
     <string name="filter_games">ហ្គេម</string>
     <string name="filter_enabled">បានបើក</string>

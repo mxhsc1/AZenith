@@ -110,8 +110,6 @@
     <string name="experimental_empty_title">No experiments yet</string>
     <string name="experimental_menu_desc">Try preview features that are still in development</string>
     <string name="fingerprint">Манжа изи</string>
-    <string name="fpsgo_ged">FPSGO жана GED параметрлери</string>
-    <string name="fpsgo_ged_desc">FPSGO жана GED параметрлеринин оптималдуу маанилерин колдонуу</string>
     <string name="freq_offset">Жыштык офсети</string>
     <string name="filter_games">Оюндар</string>
     <string name="filter_enabled">Иштетилди</string>

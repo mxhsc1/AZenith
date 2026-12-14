@@ -110,8 +110,6 @@
     <string name="experimental_empty_title">No experiments yet</string>
     <string name="experimental_menu_desc">Try preview features that are still in development</string>
     <string name="fingerprint">Amprentă</string>
-    <string name="fpsgo_ged">Parametri FPSGO și GED</string>
-    <string name="fpsgo_ged_desc">Aplică valorile optime ale parametrilor FPSGO și GED</string>
     <string name="freq_offset">Offset frecvență</string>
     <string name="filter_games">Jocuri</string>
     <string name="filter_enabled">Activat</string>

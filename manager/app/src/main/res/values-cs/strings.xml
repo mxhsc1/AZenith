@@ -110,8 +110,6 @@
     <string name="experimental_empty_title">No experiments yet</string>
     <string name="experimental_menu_desc">Try preview features that are still in development</string>
     <string name="fingerprint">Otisak</string>
-    <string name="fpsgo_ged">FPSGO a parametry GED</string>
-    <string name="fpsgo_ged_desc">Použít optimalizované hodnoty FPSGO a GED.</string>
     <string name="freq_offset">Offset frekvence</string>
     <string name="filter_games">Hry</string>
     <string name="filter_enabled">Povoleno</string>

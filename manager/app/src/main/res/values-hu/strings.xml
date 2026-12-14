@@ -110,8 +110,6 @@
     <string name="experimental_empty_title">No experiments yet</string>
     <string name="experimental_menu_desc">Try preview features that are still in development</string>
     <string name="fingerprint">Ujjlenyomat</string>
-    <string name="fpsgo_ged">FPSGO és GED paraméterek</string>
-    <string name="fpsgo_ged_desc">FPSGO és GED paraméterek optimalizált értékeinek alkalmazása</string>
     <string name="freq_offset">Frekvencia eltolás</string>
     <string name="filter_games">Játékok</string>
     <string name="filter_enabled">Engedélyezve</string>

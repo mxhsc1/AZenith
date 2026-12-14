@@ -110,8 +110,6 @@
     <string name="experimental_empty_title">No experiments yet</string>
     <string name="experimental_menu_desc">Try preview features that are still in development</string>
     <string name="fingerprint">አሻራ</string>
-    <string name="fpsgo_ged">FPSGO እና GED መመዘኛዎች</string>
-    <string name="fpsgo_ged_desc">የFPSGO እና GED መመዘኛዎች ምርጥ እሴቶችን ተግብር</string>
     <string name="freq_offset">ድግግሞሽ ማካካሻ</string>
     <string name="filter_games">ጨዋታዎች</string>
     <string name="filter_enabled">ነቅቷል</string>

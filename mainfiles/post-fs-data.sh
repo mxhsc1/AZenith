@@ -63,6 +63,9 @@ for p in $(/system/bin/toybox pidof sys.azenith-fpsclient); do
     kill -TERM "$p" 2>/dev/null
 done
 
+# HyperEnhanced boot config (bind-mounts its thermalbreakboostconfig.xml)
+[ -f "$MODDIR/hyperenhanced/post-fs-data.sh" ] && sh "$MODDIR/hyperenhanced/post-fs-data.sh" >/dev/null 2>&1
+
 # Make sure we removed the old .lock file
 rm -f "$MODULE_CONFIG/java.lock"
 rm -f "$MODULE_CONFIG/API/.lock"

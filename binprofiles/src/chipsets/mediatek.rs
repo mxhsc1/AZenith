@@ -207,8 +207,13 @@ pub fn mediatek_balance() {
 pub fn mediatek_performance() {
     apply_ppm_policy_status("0");
 
-    // FPSGO is only turned off when the user disables it via `use_fpsgo`.
-    if !cfg().use_fpsgo {
+    // `use_fpsgo` decides who regulates the clocks in this profile:
+    //   on  -> FPSGO is forced on (same value the balanced profile writes) and, because the CPU floor is
+    //          no longer pinned, it can lower the clocks whenever the frame rate is stable;
+    //   off -> FPSGO is switched off and only the CPU governor scales the clocks.
+    if cfg().use_fpsgo {
+        write_lock("2", "/sys/kernel/fpsgo/common/force_onoff");
+    } else {
         write_lock("0", "/sys/kernel/fpsgo/common/force_onoff");
     }
     if let Ok(paths) = glob::glob("/sys/kernel/fpsgo/fbt/limit_*") {
@@ -255,11 +260,15 @@ pub fn mediatek_performance() {
     apply_dram_freq(true);
     apply_mali_power_policy("always_on");
 
-    // Re-apply and lock PPM hard_userlimit + cpufreq scaling_min/max after
-    // PPM_POLICY_THERMAL/FORCE_LIMIT/USER_LIMIT are disabled so all clusters
-    // stay pinned at cpuinfo_max_freq.
+    // Re-apply the PPM hard_userlimit + cpufreq scaling_max (ceiling at cpuinfo_max_freq, no floor)
+    // after PPM_POLICY_THERMAL/FORCE_LIMIT/USER_LIMIT are disabled.
     setgamefreqppm();
-    setgov("performance");
+
+    // Only fall back to the "performance" governor when the user did not choose one themselves;
+    // a custom performance governor was already applied by the profile and must stay.
+    if cfg().custom_performance_cpu_gov.is_empty() {
+        setgov("performance");
+    }
 }
 
 pub fn mediatek_powersave() {

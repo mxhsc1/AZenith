@@ -110,8 +110,6 @@
     <string name="experimental_empty_title">No experiments yet</string>
     <string name="experimental_menu_desc">Try preview features that are still in development</string>
     <string name="fingerprint">Barmoq izi</string>
-    <string name="fpsgo_ged">FPSGO va GED parametrlari</string>
-    <string name="fpsgo_ged_desc">FPSGO va GED parametrlarining optimallashtirilgan qiymatlarini qo‘llash</string>
     <string name="freq_offset">Chastota siljishi</string>
     <string name="filter_games">O\'yinlar</string>
     <string name="filter_enabled">Yoqilgan</string>

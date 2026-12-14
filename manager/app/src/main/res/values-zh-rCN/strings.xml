@@ -110,8 +110,6 @@
     <string name="experimental_empty_title">暂无实验功能</string>
     <string name="experimental_menu_desc">测试预览功能，这些功能仍在开发中</string>
     <string name="fingerprint">指纹</string>
-    <string name="fpsgo_ged">FPSGO 与 GED 参数</string>
-    <string name="fpsgo_ged_desc">应用 FPSGO 和 GED 参数优化值</string>
     <string name="freq_offset">频率偏移</string>
     <string name="filter_games">游戏</string>
     <string name="filter_enabled">启用</string>

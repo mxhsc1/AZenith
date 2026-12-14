@@ -110,8 +110,6 @@
     <string name="experimental_empty_title">No experiments yet</string>
     <string name="experimental_menu_desc">Try preview features that are still in development</string>
     <string name="fingerprint">טביעת אצבע</string>
-    <string name="fpsgo_ged">פרמטרי FPSGO ו-GED</string>
-    <string name="fpsgo_ged_desc">החל ערכי אופטימיזציה של FPSGO ו-GED</string>
     <string name="freq_offset">הסטת תדר</string>
     <string name="filter_games">משחקים</string>
     <string name="filter_enabled">מופעל</string>

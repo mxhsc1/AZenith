@@ -94,7 +94,6 @@ pub struct AZenithConfig {
     pub kill_logd: bool,
     pub disable_thermal: bool,
     pub use_fpsgo: bool,
-    pub fpsged: bool,
 
     // Standby Charge
     #[serde(alias = "bypass_chg")]
@@ -166,7 +165,6 @@ impl Default for AZenithConfig {
             kill_logd: false,
             disable_thermal: false,
             use_fpsgo: false,
-            fpsged: false,
 
             // Standby Charge
             standby_chg: false,
@@ -232,7 +230,6 @@ impl AZenithConfig {
             "kill_logd" => Ok(self.kill_logd.to_string()),
             "disable_thermal" => Ok(self.disable_thermal.to_string()),
             "use_fpsgo" => Ok(self.use_fpsgo.to_string()),
-            "fpsged" => Ok(self.fpsged.to_string()),
             "standby_chg" | "bypass_chg" => Ok(self.standby_chg.to_string()),
             "standby_path" | "bypass_path" => Ok(self.standby_path.clone()),
             _ => Err(format!("unknown config key: {key}")),
@@ -303,7 +300,6 @@ impl AZenithConfig {
             "kill_logd" => self.kill_logd = parse_b(key, val)?,
             "disable_thermal" => self.disable_thermal = parse_b(key, val)?,
             "use_fpsgo" => self.use_fpsgo = parse_b(key, val)?,
-            "fpsged" => self.fpsged = parse_b(key, val)?,
             "standby_chg" | "bypass_chg" => self.standby_chg = parse_b(key, val)?,
             "standby_path" | "bypass_path" => self.standby_path = val.to_string(),
             _ => return Err(format!("unknown config key: {key}")),
@@ -547,13 +543,6 @@ impl AZenithConfig {
             "persist.sys.azenithconf.usefpsgo" => {
                 if let Some(b) = parse_bool_flexible(val) {
                     self.use_fpsgo = b;
-                    return true;
-                }
-                false
-            }
-            "persist.sys.azenithconf.fpsged" => {
-                if let Some(b) = parse_bool_flexible(val) {
-                    self.fpsged = b;
                     return true;
                 }
                 false

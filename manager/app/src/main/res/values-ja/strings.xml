@@ -110,8 +110,6 @@
     <string name="experimental_empty_title">No experiments yet</string>
     <string name="experimental_menu_desc">Try preview features that are still in development</string>
     <string name="fingerprint">指紋</string>
-    <string name="fpsgo_ged">FPSGOとGEDパラメータ</string>
-    <string name="fpsgo_ged_desc">FPSGOとGEDパラメータの最適値を適用</string>
     <string name="freq_offset">周波数オフセット</string>
     <string name="filter_games">ゲーム</string>
     <string name="filter_enabled">有効</string>

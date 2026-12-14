@@ -85,7 +85,6 @@ data class AZenithConfig(
     @SerialName("kill_logd") val killLogd: Boolean = false,
     @SerialName("disable_thermal") val disableThermal: Boolean = false,
     @SerialName("use_fpsgo") val useFpsgo: Boolean = false,
-    val fpsged: Boolean = false,
 
     // Standby Charge
     @SerialName("standby_chg") val standbyChg: Boolean = false,
@@ -270,7 +269,6 @@ object ConfigUtils {
             "kill_logd", "persist.sys.azenithconf.logd" -> "kill_logd"
             "disable_thermal", "persist.sys.azenithconf.DThermal" -> "disable_thermal"
             "use_fpsgo", "persist.sys.azenithconf.usefpsgo" -> "use_fpsgo"
-            "fpsged", "persist.sys.azenithconf.fpsged" -> "fpsged"
             "standby_chg", "bypass_chg", "persist.sys.azenithconf.bypasschg" -> "standby_chg"
             "standby_path", "bypass_path", "persist.sys.azenithconf.bypasspath" -> "standby_path"
             else -> null
@@ -319,7 +317,6 @@ object ConfigUtils {
             "kill_logd" -> cfg.killLogd.toString()
             "disable_thermal" -> cfg.disableThermal.toString()
             "use_fpsgo" -> cfg.useFpsgo.toString()
-            "fpsged" -> cfg.fpsged.toString()
             "standby_chg" -> cfg.standbyChg.toString()
             "standby_path" -> cfg.standbyPath
             else -> ""
@@ -369,7 +366,6 @@ object ConfigUtils {
             "kill_logd" -> cfg.copy(killLogd = parseFlexibleBool(valStr))
             "disable_thermal" -> cfg.copy(disableThermal = parseFlexibleBool(valStr))
             "use_fpsgo" -> cfg.copy(useFpsgo = parseFlexibleBool(valStr))
-            "fpsged" -> cfg.copy(fpsged = parseFlexibleBool(valStr))
             "standby_chg" -> cfg.copy(standbyChg = parseFlexibleBool(valStr))
             "standby_path" -> cfg.copy(standbyPath = valStr)
             else -> cfg

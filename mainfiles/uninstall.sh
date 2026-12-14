@@ -16,6 +16,9 @@
 # limitations under the License.
 #
 
+# HyperEnhanced: restore thermal daemons, swap and remove its data dir
+[ -f "${0%/*}/hyperenhanced/uninstall.sh" ] && sh "${0%/*}/hyperenhanced/uninstall.sh" >/dev/null 2>&1
+
 q() {
     pkill -9 -f "$1"
 }

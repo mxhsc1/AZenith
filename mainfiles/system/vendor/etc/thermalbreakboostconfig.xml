@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Patched: boost freq ceilings raised to hardware max
+    cpu0 (Little, policy0): 2200000
+    cpu4 (Mid, policy4):    3200000
+    cpu7 (Prime, policy7):  3350000
+-->
+<BreakConfigs>
+    <LaunchBreak>
+        <Freqinfo
+        Target0="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000 cpumask:ff"
+        Target1="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000 cpumask:ff"
+        Target2="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000 cpumask:ff"/>
+    </LaunchBreak>
+    <ResumeBreak>
+        <Freqinfo
+        Target0="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000 cpumask:ff"
+        Target1="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000 cpumask:ff"
+        Target2="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000 cpumask:ff"/>
+    </ResumeBreak>
+    <ActswitchBreak>
+        <Freqinfo
+        Target0="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000 cpumask:ff"
+        Target1="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000 cpumask:ff"
+        Target2="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000 cpumask:ff"/>
+    </ActswitchBreak>
+    <CameraBreak>
+        <Freqinfo
+        Target0="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000 cpumask:ff"
+        Target1="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000 cpumask:ff"
+        Target2="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000 cpumask:ff"/>
+    </CameraBreak>
+    <ScrollBreak>
+        <Scene id="0">
+                <Freqinfo Trig="35000"
+                Target0="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000"
+                Target1="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000"
+                Target2="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000"/>
+                <Freqinfo Trig="37000"
+                Target0="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000"
+                Target1="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000"
+                Target2="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000"/>
+                <Freqinfo Trig="39000"
+                Target0="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000"
+                Target1="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000"
+                Target2="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000"/>
+                <Freqinfo Trig="41000"
+                Target0="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000"
+                Target1="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000"
+                Target2="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000"/>
+                <Freqinfo Trig="43000"
+                Target0="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000"
+                Target1="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000"
+                Target2="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000"/>
+                <Freqinfo Trig="45000"
+                Target0="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000"
+                Target1="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000"
+                Target2="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000"/>
+        </Scene>
+        <Scene id="1">
+                <Freqinfo Trig="35000"
+                Target0="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000"
+                Target1="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000"
+                Target2="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000"/>
+                <Freqinfo Trig="37000"
+                Target0="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000"
+                Target1="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000"
+                Target2="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000"/>
+                <Freqinfo Trig="39000"
+                Target0="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000"
+                Target1="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000"
+                Target2="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000"/>
+                <Freqinfo Trig="41000"
+                Target0="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000"
+                Target1="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000"
+                Target2="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000"/>
+                <Freqinfo Trig="43000"
+                Target0="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000"
+                Target1="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000"
+                Target2="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000"/>
+                <Freqinfo Trig="45000"
+                Target0="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000"
+                Target1="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000"
+                Target2="boost:1 cpu0:2200000 cpu4:3200000 cpu7:3350000"/>
+        </Scene>
+    </ScrollBreak>
+</BreakConfigs>

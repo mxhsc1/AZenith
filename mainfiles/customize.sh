@@ -237,6 +237,23 @@ fi
 echo "- Extracting module banner..."
 extract "$ZIPFILE" module.banner.jpg "$MODPATH"
 
+# HyperEnhanced (merged): memory/codec/thermal/touch/net watchers, 480 Hz touch report rate, boost config
+HE_ID="HyperEnhanced"
+if [ -d "/data/adb/modules/$HE_ID" ] && [ ! -f "/data/adb/modules/$HE_ID/remove" ]; then
+    echo "! Standalone HyperEnhanced module detected."
+    echo "! It is now part of AZenith, so it is being disabled to avoid running twice."
+    touch "/data/adb/modules/$HE_ID/disable"
+    echo "! Remove the old HyperEnhanced module from your module manager."
+fi
+echo "- Extracting HyperEnhanced..."
+mkdir -p "$MODPATH/hyperenhanced/src" "$MODPATH/system/vendor/etc"
+for he_file in action.sh bootcfg.sh codec.sh lib.sh memory.sh net.sh post-fs-data.sh service.sh \
+    thermal.sh touch.sh touchcheck.sh uninstall.sh codec.dex src/SetCodec.java src/build.sh; do
+    extract "$ZIPFILE" "hyperenhanced/$he_file" "$MODPATH"
+done
+extract "$ZIPFILE" system/vendor/etc/thermalbreakboostconfig.xml "$MODPATH"
+extract "$ZIPFILE" system.prop "$MODPATH"
+
 # Skip mountify
 touch "$MODPATH/skip_mountify"
 
@@ -399,5 +416,9 @@ if pm list packages | grep -q "azenith.toast"; then
 fi
 
 set_perm_recursive "$MODPATH/system/bin" 0 0 0755 0755
+set_perm_recursive "$MODPATH/hyperenhanced" 0 0 0755 0755
+set_perm "$MODPATH/hyperenhanced/codec.dex" 0 0 0644
+set_perm "$MODPATH/system.prop" 0 0 0644
+set_perm_recursive "$MODPATH/system/vendor" 0 0 0755 0644 u:object_r:vendor_configs_file:s0
 
 installation_complete

@@ -110,8 +110,6 @@
     <string name="experimental_empty_title">No experiments yet</string>
     <string name="experimental_menu_desc">Try preview features that are still in development</string>
     <string name="fingerprint">Empremta</string>
-    <string name="fpsgo_ged">Paràmetres FPSGO i GED</string>
-    <string name="fpsgo_ged_desc">Aplica els valors optimitzats dels paràmetres FPSGO i GED</string>
     <string name="freq_offset">Desplaçament de freqüència</string>
     <string name="filter_games">Jocs</string>
     <string name="filter_enabled">Habilitat</string>

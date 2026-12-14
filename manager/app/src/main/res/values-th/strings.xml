@@ -110,8 +110,6 @@
     <string name="experimental_empty_title">No experiments yet</string>
     <string name="experimental_menu_desc">Try preview features that are still in development</string>
     <string name="fingerprint">ลายนิ้วมือ</string>
-    <string name="fpsgo_ged">พารามิเตอร์ FPSGO และ GED</string>
-    <string name="fpsgo_ged_desc">ใช้ค่าที่เหมาะสมที่สุดของพารามิเตอร์ FPSGO และ GED</string>
     <string name="freq_offset">การชดเชยความถี่</string>
     <string name="filter_games">เกมส์</string>
     <string name="filter_enabled">เปิดใช้งานแล้ว</string>

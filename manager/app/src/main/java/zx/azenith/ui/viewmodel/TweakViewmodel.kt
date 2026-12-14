@@ -123,7 +123,6 @@ class TweakViewModel : ViewModel() {
         "schedtunes",
         "sfl",
         "justintime",
-        "fpsged",
         "mali_sched",
         "walttunes",
         "disable_trace",

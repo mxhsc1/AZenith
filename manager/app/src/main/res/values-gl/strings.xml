@@ -110,8 +110,6 @@
     <string name="experimental_empty_title">No experiments yet</string>
     <string name="experimental_menu_desc">Try preview features that are still in development</string>
     <string name="fingerprint">Pegada dixital</string>
-    <string name="fpsgo_ged">Parámetros FPSGO e GED</string>
-    <string name="fpsgo_ged_desc">Aplicar valores optimizados de FPSGO e GED</string>
     <string name="freq_offset">Desprazamento de frecuencia</string>
     <string name="filter_games">Xogos</string>
     <string name="filter_enabled">Activado</string>

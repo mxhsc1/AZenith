@@ -110,8 +110,6 @@
     <string name="experimental_empty_title">No experiments yet</string>
     <string name="experimental_menu_desc">Try preview features that are still in development</string>
     <string name="fingerprint">Fingeraftryk</string>
-    <string name="fpsgo_ged">FPSGO- og GED-parametre</string>
-    <string name="fpsgo_ged_desc">Anvend optimerede værdier for FPSGO- og GED-parametre</string>
     <string name="freq_offset">Frekvensforskydning</string>
     <string name="filter_games">Spil</string>
     <string name="filter_enabled">Aktiveret</string>

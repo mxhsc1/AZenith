@@ -67,11 +67,7 @@ pub fn performance_profile() {
     apply_cpu_freq(CpuFreqMode::MaxAvailable);
 
     // 5. Log frequency mode
-    if !lite_mode {
-        log_info("cpu", "set freq mode=max_available");
-    } else {
-        log_info("cpu", "set freq mode=normal");
-    }
+    log_info("cpu", "set freq mode=max_available floor=unpinned");
 
     // 6. Shared tweaks
     apply_common_tweaks(&TWEAKS);

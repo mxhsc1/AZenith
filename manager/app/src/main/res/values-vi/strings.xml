@@ -110,8 +110,6 @@
     <string name="experimental_empty_title">No experiments yet</string>
     <string name="experimental_menu_desc">Try preview features that are still in development</string>
     <string name="fingerprint">Dấu vân tay</string>
-    <string name="fpsgo_ged">Tham số FPSGO và GED</string>
-    <string name="fpsgo_ged_desc">Áp dụng giá trị tối ưu tham số FPSGO và GED</string>
     <string name="freq_offset">Độ lệch tần số</string>
     <string name="filter_games">Trò chơi</string>
     <string name="filter_enabled">Đã bật</string>

@@ -43,7 +43,7 @@ use std::path::Path;
 /// CPU frequency target for the profile.
 #[derive(Clone, Copy)]
 pub enum CpuFreqMode {
-    /// Every cluster pinned to its maximum frequency (performance).
+    /// Ceiling at the hardware maximum on every cluster, floor left at the lowest frequency (performance).
     MaxAvailable,
     /// Follows the `freqoffset` limiter plus the per-profile min freq rule (balanced/eco).
     Normal,

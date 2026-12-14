@@ -280,54 +280,6 @@ fn apply_walt() {
     }
 }
 
-fn apply_fpsged() {
-    log_info("Applying FPSGO Parameters");
-
-    let ged_params = [
-        ("ged_smart_boost", "1"),
-        ("boost_upper_bound", "100"),
-        ("enable_gpu_boost", "1"),
-        ("enable_cpu_boost", "1"),
-        ("ged_boost_enable", "1"),
-        ("boost_gpu_enable", "1"),
-        ("gpu_dvfs_enable", "1"),
-        ("gx_frc_mode", "1"),
-        ("gx_dfps", "1"),
-        ("gx_force_cpu_boost", "1"),
-        ("gx_boost_on", "1"),
-        ("gx_game_mode", "1"),
-        ("gx_3D_benchmark_on", "1"),
-        ("gpu_loading", "0"),
-        ("cpu_boost_policy", "1"),
-        ("boost_extra", "1"),
-        ("is_GED_KPI_enabled", "0"),
-    ];
-
-    for (name, value) in ged_params {
-        write_val(value, &format!("/sys/module/ged/parameters/{}", name), true);
-    }
-
-    let fpsgo_dir = "/sys/kernel/fpsgo";
-    write_val("0", &format!("{}/fbt/boost_ta", fpsgo_dir), true);
-    write_val("1", &format!("{}/fbt/enable_switch_down_throttle", fpsgo_dir), true);
-    write_val("1", &format!("{}/fstb/adopt_low_fps", fpsgo_dir), true);
-    write_val("1", &format!("{}/fstb/fstb_self_ctrl_fps_enable", fpsgo_dir), true);
-    write_val("0", &format!("{}/fstb/boost_ta", fpsgo_dir), true);
-    write_val("1", &format!("{}/fstb/enable_switch_sync_flag", fpsgo_dir), true);
-    write_val("0", &format!("{}/fbt/boost_VIP", fpsgo_dir), true);
-    write_val("1", &format!("{}/fstb/gpu_slowdown_check", fpsgo_dir), true);
-    write_val("1", &format!("{}/fbt/thrm_limit_cpu", fpsgo_dir), true);
-    write_val("0", &format!("{}/fbt/thrm_temp_th", fpsgo_dir), true);
-    write_val("0", &format!("{}/fbt/llf_task_policy", fpsgo_dir), true);
-
-    write_val("100", "/sys/module/mtk_fpsgo/parameters/uboost_enhance_f", true);
-    write_val("0", "/sys/module/mtk_fpsgo/parameters/isolation_limit_cap", true);
-    write_val("1", "/sys/pnpmgr/fpsgo_boost/boost_enable", true);
-    write_val("1", "/sys/pnpmgr/fpsgo_boost/boost_mode", true);
-    write_val("1", "/sys/pnpmgr/install", true);
-    write_val("100", "/sys/kernel/ged/hal/gpu_boost_level", true);
-}
-
 fn apply_mali_sched() {
     log_info("Applying GPU Mali Sched");
 
@@ -783,10 +735,6 @@ pub fn prefsettings() -> bool {
 
     if c.walttunes {
         apply_walt();
-    }
-
-    if c.fpsged {
-        apply_fpsged();
     }
 
     if c.mali_sched {

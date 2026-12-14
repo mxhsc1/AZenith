@@ -292,7 +292,7 @@ directory watch so 1 Hz `current_fps` updates do not wake the daemon).
 * **Governors / I/O / Mali** (12 keys): `{default,custom_default,custom_powersave,custom_performance}_{cpu_gov,io,mali_gov}`
 * **Display / GPU**: `renderer`, `scheme_config`, `sfl`, `mali_sched`
 * **Features**: `app_preload`, `preload_budget`, `clear_bg`, `app_priority`, `dnd`, `fstrim`, `thermalcore`
-* **Preferences**: `schedtunes`, `walttunes`, `justintime`, `disable_trace`, `kill_logd`, `disable_thermal`, `use_fpsgo`, `fpsged`
+* **Preferences**: `schedtunes`, `walttunes`, `justintime`, `disable_trace`, `kill_logd`, `disable_thermal`, `use_fpsgo`
 * **Standby Charge**: `standby_chg` (alias `bypass_chg`), `standby_path` (alias `bypass_path`, default `"NEED_SETUP"`)
 * **Per-game (`azenithApplist.json`)**: `perf_lite_mode`, `dnd_on_gaming`, `app_priority`, `game_preload`, `refresh_rate`, `renderer`, `resolution_downscale`, `resolution_fps`, `bypass_charging`
 

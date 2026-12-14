@@ -110,8 +110,6 @@
     <string name="experimental_empty_title">No experiments yet</string>
     <string name="experimental_menu_desc">Try preview features that are still in development</string>
     <string name="fingerprint">Отпечатък</string>
-    <string name="fpsgo_ged">Параметри FPSGO и GED</string>
-    <string name="fpsgo_ged_desc">Прилагане на оптимизирани стойности за FPSGO и GED параметри</string>
     <string name="freq_offset">Честотно отместване</string>
     <string name="filter_games">игри</string>
     <string name="filter_enabled">Активирано</string>

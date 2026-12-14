@@ -73,7 +73,6 @@ const VALID_AZENITH_PROPS: [&str; 48] = [
     "persist.sys.azenithconf.cpulimit",
     "persist.sys.azenithconf.disabletrace",
     "persist.sys.azenithconf.dnd",
-    "persist.sys.azenithconf.fpsged",
     "persist.sys.azenithconf.freqoffset",
     "persist.sys.azenithconf.fstrim",
     "persist.sys.azenithconf.iosched",

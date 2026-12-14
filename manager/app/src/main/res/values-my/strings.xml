@@ -110,8 +110,6 @@
     <string name="experimental_empty_title">No experiments yet</string>
     <string name="experimental_menu_desc">Try preview features that are still in development</string>
     <string name="fingerprint">လက်ဗွေ</string>
-    <string name="fpsgo_ged">FPSGO နှင့် GED ပါရာမီတာများ</string>
-    <string name="fpsgo_ged_desc">FPSGO နှင့် GED ပါရာမီတာအကောင်းဆုံးတန်ဖိုးများကို အသုံးချပါ</string>
     <string name="freq_offset">ကြိမ်နှုန်းလျော်ကြေး</string>
     <string name="filter_games">ဂိမ်းများ</string>
     <string name="filter_enabled">ဖွင့်ထားသည်။</string>

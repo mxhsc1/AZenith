@@ -110,8 +110,6 @@
     <string name="experimental_empty_title">No experiments yet</string>
     <string name="experimental_menu_desc">Try preview features that are still in development</string>
     <string name="fingerprint">Gjurmë gishti</string>
-    <string name="fpsgo_ged">Parametrat FPSGO dhe GED</string>
-    <string name="fpsgo_ged_desc">Apliko vlerat e optimizuara të FPSGO dhe GED</string>
     <string name="freq_offset">Largimi i frekuencës</string>
     <string name="filter_games">Lojëra</string>
     <string name="filter_enabled">Aktivizuar</string>
