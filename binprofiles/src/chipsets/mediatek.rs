@@ -70,6 +70,61 @@ const GPU_POWER_LIMITED_KNOBS: [&str; 5] = [
 
 const DVFSRC_DEVFREQ: &str = "/sys/class/devfreq/mtk-dvfsrc-devfreq";
 
+const FPSGO_DIR: &str = "/sys/kernel/fpsgo";
+
+/// Snapshot of the stock values, in /dev so it is gone after a reboot (the kernel resets the nodes then too).
+const FPSGO_STOCK_FILE: &str = "/dev/.azenith_fpsgo_stock";
+
+/// FPSGO tuning written by the performance profile while `use_fpsgo` is on, relative to `/sys/kernel/fpsgo`.
+/// Nodes that do not exist on the kernel are skipped.
+const FPSGO_TUNING: &[(&str, &str)] = &[
+    // cover nearly the slowest frames, ignore the rare spike
+    ("fstb/fstb_tune_quantile", "95"),
+    ("fstb/fstb_self_ctrl_fps_enable", "1"),
+    // raise clocks when a frame drop is predicted
+    ("fbt/rescue_enable", "1"),
+    ("fbt/ultra_rescue", "0"),
+    // no constant boosts
+    ("fbt/boost_ta", "0"),
+    ("fstb/boost_ta", "0"),
+    ("fbt/boost_VIP", "0"),
+    // keep clocks up a little longer between frames
+    ("fbt/enable_switch_down_throttle", "0"),
+];
+
+/// Remember the stock value of every tuned node, once per boot.
+fn fpsgo_save_stock() {
+    if Path::new(FPSGO_STOCK_FILE).exists() {
+        return;
+    }
+    let mut out = String::new();
+    for (node, _) in FPSGO_TUNING {
+        let value = fs::read_to_string(format!("{}/{}", FPSGO_DIR, node)).unwrap_or_default();
+        if let Some(line) = value.lines().next() {
+            let line = line.trim();
+            if !line.is_empty() {
+                out.push_str(&format!("{}={}\n", node, line));
+            }
+        }
+    }
+    if !out.is_empty() {
+        let _ = fs::write(FPSGO_STOCK_FILE, out);
+    }
+}
+
+/// Put the tuned nodes back to what they were before the performance profile touched them.
+fn fpsgo_restore_stock() {
+    let Ok(saved) = fs::read_to_string(FPSGO_STOCK_FILE) else {
+        return;
+    };
+    for line in saved.lines() {
+        if let Some((node, value)) = line.split_once('=') {
+            write_unlock(value, &format!("{}/{}", FPSGO_DIR, node));
+        }
+    }
+    let _ = fs::remove_file(FPSGO_STOCK_FILE);
+}
+
 /// DRAM (dvfsrc devfreq): `true` = pin to max (performance), `false` = full range (balanced/eco).
 fn apply_dram_freq(pin_max: bool) {
     if pin_max {
@@ -172,6 +227,7 @@ fn apply_mali_power_policy(policy: &str) {
 pub fn mediatek_balance() {
     apply_ppm_policy_status("1");
     write_lock("2", "/sys/kernel/fpsgo/common/force_onoff");
+    fpsgo_restore_stock();
     write_lock("1", "/sys/module/sspm_v3/holders/ged/parameters/is_GED_KPI_enabled");
     write_lock("0", "/sys/devices/platform/boot_dramboost/dramboost/dramboost");
     write_lock("0", "/proc/cpufreq/cpufreq_cci_mode");
@@ -208,27 +264,27 @@ pub fn mediatek_performance() {
     apply_ppm_policy_status("0");
 
     // `use_fpsgo` decides who regulates the clocks in this profile:
-    //   on  -> FPSGO is forced on (same value the balanced profile writes) and, because the CPU floor is
-    //          no longer pinned, it can lower the clocks whenever the frame rate is stable;
-    //   off -> FPSGO is switched off and only the CPU governor scales the clocks.
+    //   on  -> FPSGO is forced on (1) with the frame tuning above; the CPU floor is not pinned and the
+    //          GPU/DRAM are left on their normal governors, so it can lower the clocks whenever the frame
+    //          rate is stable. The fbt/limit_* nodes are left alone;
+    //   off -> FPSGO is switched off (0) and only the CPU governor scales the clocks.
     if cfg().use_fpsgo {
-        write_lock("2", "/sys/kernel/fpsgo/common/force_onoff");
+        fpsgo_save_stock();
+        write_lock("1", "/sys/kernel/fpsgo/common/force_onoff");
+        for (node, value) in FPSGO_TUNING {
+            write_unlock(value, &format!("{}/{}", FPSGO_DIR, node));
+        }
     } else {
         write_lock("0", "/sys/kernel/fpsgo/common/force_onoff");
     }
-    if let Ok(paths) = glob::glob("/sys/kernel/fpsgo/fbt/limit_*") {
-        for path in paths.flatten() {
-            if let Some(p_str) = path.to_str() {
-                write_lock("9999000", p_str);
-            }
-        }
-    }
 
-    write_lock("0", "/sys/module/sspm_v3/holders/ged/parameters/is_GED_KPI_enabled");
-    write_lock("1", "/sys/devices/platform/boot_dramboost/dramboost/dramboost");
+    // GED KPI feeds FPSGO with frame timing, keep it on.
+    write_lock("1", "/sys/module/sspm_v3/holders/ged/parameters/is_GED_KPI_enabled");
+    write_lock("0", "/sys/devices/platform/boot_dramboost/dramboost/dramboost");
     write_lock("1", "/proc/cpufreq/cpufreq_cci_mode");
     write_lock("3", "/proc/cpufreq/cpufreq_power_mode");
-    apply_gpu_opp_limit(get_mtk_gpu_max_freq(), "0");
+    // GPU, DRAM and DVFSRC keep their normal (balanced) scaling so FPSGO/GED can lower them
+    apply_gpu_opp_limit(Some(0), "-1");
     write_lock("0", "/sys/devices/system/cpu/eas/enable");
     apply_gpu_power_limited("1");
     
@@ -256,9 +312,9 @@ pub fn mediatek_performance() {
             }
         }
     }
-    apply_dvfsrc("0", "0", "performance");
-    apply_dram_freq(true);
-    apply_mali_power_policy("always_on");
+    apply_dvfsrc("255", "-1", "userspace");
+    apply_dram_freq(false);
+    apply_mali_power_policy("coarse_demand");
 
     // Re-apply the PPM hard_userlimit + cpufreq scaling_max (ceiling at cpuinfo_max_freq, no floor)
     // after PPM_POLICY_THERMAL/FORCE_LIMIT/USER_LIMIT are disabled.
@@ -274,6 +330,7 @@ pub fn mediatek_performance() {
 pub fn mediatek_powersave() {
     apply_ppm_policy_status("1");
     write_lock("2", "/sys/kernel/fpsgo/common/force_onoff");
+    fpsgo_restore_stock();
     write_lock("1", "/sys/module/sspm_v3/holders/ged/parameters/is_GED_KPI_enabled");
     write_lock("0", "/sys/devices/platform/boot_dramboost/dramboost/dramboost");
     write_lock("0", "/proc/cpufreq/cpufreq_cci_mode");

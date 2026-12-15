@@ -663,7 +663,7 @@
     <string name="str_these_settings_apply_to_all_en">The below settings apply to all enabled apps by default. You can configure them individually for each app in the app list.</string>
     <string name="str_tweak_configuration_settings">Tweak Configuration Settings</string>
     <string name="str_unavailable">Unavailable</string>
-    <string name="str_use_fpsgo_summary">When enabled, FPSGO is forced on and regulates CPU/GPU clocks per frame: they drop automatically when the frame rate is stable and rise when it is strained. When disabled, FPSGO is switched off and only the CPU governor scales the clocks.</string>
+    <string name="str_use_fpsgo_summary">In Performance profile, FPSGO is forced on with frame-rate tuning and regulates CPU/GPU clocks per frame: they drop when the frame rate is stable and rise when it is strained. When disabled, FPSGO is switched off there and only the CPU governor scales the clocks. Balanced and Powersave leave FPSGO on its default.</string>
     <string name="str_use_fpsgo_title">Enable FPSGO in performance profile</string>
     <string name="str_v_appdetails_third">v%1$s</string>
     <string name="str_version_buildconfig_version_na">Version %1$s</string>

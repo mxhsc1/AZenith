@@ -516,6 +516,7 @@ class ZXSidePanelService : Service(), LifecycleOwner, ViewModelStoreOwner, Saved
             applyAutoModeToggle(enableAuto)
         }
         panelState.onToggleRecord = { onMonitorTap() }
+        panelState.onCleanupRequest = { cleanMemory() }
         panelState.onSelectProfileRequest = { profileCode ->
             applyDaemonProfile(profileCode)
         }
@@ -2056,6 +2057,59 @@ class ZXSidePanelService : Service(), LifecycleOwner, ViewModelStoreOwner, Saved
                 if (checkRootGranted()) {
                     Shell.cmd("cmd display set-brightness $fraction").submit()
                 }
+            }
+        }
+    }
+
+    /** MemAvailable from /proc/meminfo, in kB (-1 when it cannot be read). */
+    private fun readAvailableMemKb(): Long {
+        return runCatching {
+            File("/proc/meminfo").useLines { lines ->
+                lines.firstOrNull { it.startsWith("MemAvailable:") }
+                    ?.filter { it.isDigit() }
+                    ?.toLongOrNull()
+            }
+        }.getOrNull() ?: -1L
+    }
+
+    private fun formatMemKb(kb: Long): String {
+        val mb = kb / 1024
+        return if (mb >= 1024) String.format(Locale.US, "%.1f GB", mb / 1024.0) else "$mb MB"
+    }
+
+    /**
+     * Real memory cleanup: kills the cached background processes (`am kill-all`, the foreground game and
+     * running services are left alone) and reports how much available memory actually changed.
+     */
+    private fun cleanMemory() {
+        serviceScope.launch(Dispatchers.IO) {
+            var message = "Memory cleanup failed"
+            try {
+                if (!checkRootGranted()) {
+                    message = "Memory cleanup needs root access"
+                } else {
+                    val before = readAvailableMemKb()
+                    val result = Shell.cmd("am kill-all").exec()
+                    // give the kernel a moment to take the pages back before measuring again
+                    delay(1500)
+                    val after = readAvailableMemKb()
+                    message = if (!result.isSuccess || before < 0 || after < 0) {
+                        "Memory cleanup failed"
+                    } else {
+                        val freedKb = after - before
+                        if (freedKb >= 1024) {
+                            "Freed ${formatMemKb(freedKb)} — ${formatMemKb(after)} available"
+                        } else {
+                            "Nothing more to free — ${formatMemKb(after)} available"
+                        }
+                    }
+                }
+            } catch (e: Exception) {
+                message = "Memory cleanup failed"
+            }
+            withContext(Dispatchers.Main) {
+                panelState.cleanupRunning = false
+                panelState.showToast(message, "cleaning_services")
             }
         }
     }
