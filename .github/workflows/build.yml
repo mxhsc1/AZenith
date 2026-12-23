@@ -366,8 +366,7 @@ jobs:
             export VERSION=$(git rev-list --count HEAD)
             bash .github/scripts/telebot.sh "$APK_PATH"
           else
-            echo "Telegram bot token or chatid is undefined!"
-            exit 1
+            echo "Telegram bot token or chat id not set, skipping upload."
           fi
 
   package:
@@ -431,6 +430,13 @@ jobs:
         id: compileZip
         run: bash .github/scripts/compile_zip.sh
 
+      - name: Upload Flashable Zip
+        uses: actions/upload-artifact@v7.0.1
+        with:
+          name: ${{ steps.compileZip.outputs.artifactName }}
+          path: ${{ steps.compileZip.outputs.zipName }}
+          if-no-files-found: error
+
       - name: Upload To Telegram
         env:
           CHAT_ID: ${{ secrets.CHAT_ID }}
@@ -444,6 +450,5 @@ jobs:
             export VERSION=$(git rev-list --count HEAD)
             bash .github/scripts/telebot.sh "${{ steps.compileZip.outputs.zipName }}"
           else
-            echo "Telegram bot token or chatid is undefined!"
-            exit 1
+            echo "Telegram bot token or chat id not set, skipping upload."
           fi

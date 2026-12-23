@@ -56,5 +56,14 @@ STATE=$(getprop sys.azenith.state)
 # Exec Binder Companion Daemon
 "$BIN_MON"
 
+# Boost config: module mounting is skipped, so bind it over the vendor file
+BOOST_SRC="$MODDIR/system/vendor/etc/thermalbreakboostconfig.xml"
+BOOST_DST="/vendor/etc/thermalbreakboostconfig.xml"
+if [ -f "$BOOST_SRC" ] && [ -f "$BOOST_DST" ] && ! cmp -s "$BOOST_SRC" "$BOOST_DST"; then
+    chmod 0644 "$BOOST_SRC"
+    chcon --reference="$BOOST_DST" "$BOOST_SRC"
+    mount -o bind "$BOOST_SRC" "$BOOST_DST"
+fi
+
 # Run AZenith service
 sleep 1 && exec "$BIN_SVC" --run

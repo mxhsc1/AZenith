@@ -80,6 +80,8 @@ pub fn balanced_profile() {
     // 8. Chipset-specific tweaks
     apply_chipset(ChipsetProfile::Balanced);
 
+    crate::hyper::reapply();
+
     // 9. Done
     log_info("profiles", "balanced profile applied");
 }

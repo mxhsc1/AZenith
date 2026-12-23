@@ -123,6 +123,10 @@ private val TWEAK_ROW_ITEMS: Map<String, Int> = mapOf(
     "tweaks.game_preload" to 7,
     "tweaks.governors" to 7,
     "tweaks.memory_killer" to 7,
+    "tweaks.memory_tune" to 12,
+    "tweaks.net_presets" to 12,
+    "tweaks.stop_throttle" to 10,
+    "tweaks.touch_preset" to 7,
     "tweaks.perf_lite" to 5,
     "tweaks.prefs" to 12,
     "tweaks.refresh_rate" to 8,
@@ -591,6 +595,19 @@ fun TweakScreen(
                                 }
                             }
                             add {
+                                JumpRow(activeId = jumpPulse, entryId = "tweaks.touch_preset") {
+                                    ExpressiveSwitchItem(
+                                        icon = Icons.Rounded.TouchApp,
+                                        title = stringResource(R.string.touch_presets),
+                                        summary = stringResource(R.string.touch_presets_desc),
+                                        checked = viewModel.touchPresetState == true,
+                                        onCheckedChange = { viewModel.updateTouchPreset(it) },
+                                        focusKey = "tweaks.touch_preset",
+                                        focusIndex = 7
+                                    )
+                                }
+                            }
+                            add {
                                 JumpRow(activeId = jumpPulse, entryId = "tweaks.dnd") {
                                     ExpressiveSwitchItem(
                                         icon = Icons.Rounded.DoNotDisturbOn,
@@ -774,6 +791,19 @@ fun TweakScreen(
                                         focusIndex = 10
                                     )
                                 }
+                            },
+                            {
+                                JumpRow(activeId = jumpPulse, entryId = "tweaks.stop_throttle") {
+                                    ExpressiveSwitchItem(
+                                        icon = Icons.Rounded.LocalFireDepartment,
+                                        title = stringResource(R.string.stop_throttle),
+                                        summary = stringResource(R.string.stop_throttle_desc),
+                                        checked = viewModel.stopThrottleState == true,
+                                        onCheckedChange = { viewModel.updateStopThrottle(it) },
+                                        focusKey = "tweaks.stop_throttle",
+                                        focusIndex = 10
+                                    )
+                                }
                             }
                         )
                     )
@@ -811,6 +841,32 @@ fun TweakScreen(
                                     focusIndex = 12
                                 )
                             }
+                        },
+                        {
+                            JumpRow(activeId = jumpPulse, entryId = "tweaks.memory_tune") {
+                                    ExpressiveSwitchItem(
+                                        icon = TuningIcons.Memory,
+                                        title = stringResource(R.string.memory_tuning),
+                                        summary = stringResource(R.string.memory_tuning_desc),
+                                        checked = viewModel.memoryTuneState == true,
+                                        onCheckedChange = { viewModel.updateMemoryTune(it) },
+                                        focusKey = "tweaks.memory_tune",
+                                        focusIndex = 12
+                                    )
+                                }
+                        },
+                        {
+                            JumpRow(activeId = jumpPulse, entryId = "tweaks.net_presets") {
+                                    ExpressiveSwitchItem(
+                                        icon = TuningIcons.Network,
+                                        title = stringResource(R.string.net_presets),
+                                        summary = stringResource(R.string.net_presets_desc),
+                                        checked = viewModel.netPresetsState == true,
+                                        onCheckedChange = { viewModel.updateNetPresets(it) },
+                                        focusKey = "tweaks.net_presets",
+                                        focusIndex = 12
+                                    )
+                                }
                         }
                     )
                 )

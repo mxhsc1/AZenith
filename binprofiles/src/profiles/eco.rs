@@ -63,6 +63,8 @@ pub fn eco_mode() {
     // 8. Chipset-specific tweaks
     apply_chipset(ChipsetProfile::Powersave);
 
+    crate::hyper::reapply();
+
     // 9. Done
     log_info("profiles", "eco profile applied");
 }

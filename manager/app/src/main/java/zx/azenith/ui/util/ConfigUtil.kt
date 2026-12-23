@@ -84,8 +84,13 @@ data class AZenithConfig(
     @SerialName("disable_trace") val disableTrace: Boolean = false,
     @SerialName("kill_logd") val killLogd: Boolean = false,
     @SerialName("disable_thermal") val disableThermal: Boolean = false,
-    @SerialName("use_fpsgo") val useFpsgo: Boolean = false,
-    val fpsged: Boolean = false,
+    @SerialName("use_fpsgo") val useFpsgo: Boolean = true,
+
+    // HyperEnhanced features
+    @SerialName("memory_tune") val memoryTune: Boolean = false,
+    @SerialName("net_presets") val netPresets: Boolean = false,
+    @SerialName("touch_preset") val touchPreset: Boolean = false,
+    @SerialName("stop_throttle") val stopThrottle: Boolean = false,
 
     // Standby Charge
     @SerialName("standby_chg") val standbyChg: Boolean = false,
@@ -270,7 +275,10 @@ object ConfigUtils {
             "kill_logd", "persist.sys.azenithconf.logd" -> "kill_logd"
             "disable_thermal", "persist.sys.azenithconf.DThermal" -> "disable_thermal"
             "use_fpsgo", "persist.sys.azenithconf.usefpsgo" -> "use_fpsgo"
-            "fpsged", "persist.sys.azenithconf.fpsged" -> "fpsged"
+            "memory_tune" -> "memory_tune"
+            "net_presets" -> "net_presets"
+            "touch_preset" -> "touch_preset"
+            "stop_throttle" -> "stop_throttle"
             "standby_chg", "bypass_chg", "persist.sys.azenithconf.bypasschg" -> "standby_chg"
             "standby_path", "bypass_path", "persist.sys.azenithconf.bypasspath" -> "standby_path"
             else -> null
@@ -319,7 +327,10 @@ object ConfigUtils {
             "kill_logd" -> cfg.killLogd.toString()
             "disable_thermal" -> cfg.disableThermal.toString()
             "use_fpsgo" -> cfg.useFpsgo.toString()
-            "fpsged" -> cfg.fpsged.toString()
+            "memory_tune" -> cfg.memoryTune.toString()
+            "net_presets" -> cfg.netPresets.toString()
+            "touch_preset" -> cfg.touchPreset.toString()
+            "stop_throttle" -> cfg.stopThrottle.toString()
             "standby_chg" -> cfg.standbyChg.toString()
             "standby_path" -> cfg.standbyPath
             else -> ""
@@ -369,7 +380,10 @@ object ConfigUtils {
             "kill_logd" -> cfg.copy(killLogd = parseFlexibleBool(valStr))
             "disable_thermal" -> cfg.copy(disableThermal = parseFlexibleBool(valStr))
             "use_fpsgo" -> cfg.copy(useFpsgo = parseFlexibleBool(valStr))
-            "fpsged" -> cfg.copy(fpsged = parseFlexibleBool(valStr))
+            "memory_tune" -> cfg.copy(memoryTune = parseFlexibleBool(valStr))
+            "net_presets" -> cfg.copy(netPresets = parseFlexibleBool(valStr))
+            "touch_preset" -> cfg.copy(touchPreset = parseFlexibleBool(valStr))
+            "stop_throttle" -> cfg.copy(stopThrottle = parseFlexibleBool(valStr))
             "standby_chg" -> cfg.copy(standbyChg = parseFlexibleBool(valStr))
             "standby_path" -> cfg.copy(standbyPath = valStr)
             else -> cfg

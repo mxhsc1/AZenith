@@ -110,8 +110,6 @@
     <string name="experimental_empty_title">No experiments yet</string>
     <string name="experimental_menu_desc">Try preview features that are still in development</string>
     <string name="fingerprint">지문</string>
-    <string name="fpsgo_ged">FPSGO 및 GED 매개변수</string>
-    <string name="fpsgo_ged_desc">FPSGO 및 GED 매개변수 최적값 적용</string>
     <string name="freq_offset">주파수 오프셋</string>
     <string name="filter_games">게임</string>
     <string name="filter_enabled">활성화됨</string>

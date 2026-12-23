@@ -110,8 +110,6 @@
     <string name="experimental_empty_title">No experiments yet</string>
     <string name="experimental_menu_desc">Try preview features that are still in development</string>
     <string name="fingerprint">Antspaudas</string>
-    <string name="fpsgo_ged">FPSGO ir GED parametrai</string>
-    <string name="fpsgo_ged_desc">Taikyti FPSGO ir GED parametrų optimizavimo reikšmes</string>
     <string name="freq_offset">Dažnio poslinkis</string>
     <string name="filter_games">Žaidimai</string>
     <string name="filter_enabled">Įjungta</string>

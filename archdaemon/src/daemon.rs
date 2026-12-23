@@ -169,6 +169,8 @@ pub fn main_daemon() -> c_int {
     update_module_description(std::process::id() as i32);
     fileops::remove_file_best_effort("/dev/.azenithSingleInstance");
 
+    let mut hyper = crate::hyper::HyperSync::default();
+
     /* Main Daemon Loop */
     loop {
         let mut poll_timeout = -1i32;
@@ -418,6 +420,7 @@ pub fn main_daemon() -> c_int {
             }
         }
         ctx.power.effective_screen_on = effective_screen_state != 0;
+        hyper.tick(&ctx);
 
         let gs_clone = ctx.game.gamestart.clone();
         if let Some(gs) = gs_clone.as_deref() {
@@ -612,6 +615,8 @@ pub fn main_daemon() -> c_int {
             restore_per_app_overrides(&mut ctx);
         }
     }
+
+    crate::hyper::HyperSync::stop();
 
     if inotify_fd >= 0 {
         unsafe { libc::close(inotify_fd) };

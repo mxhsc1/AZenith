@@ -110,8 +110,6 @@
     <string name="experimental_empty_title">No experiments yet</string>
     <string name="experimental_menu_desc">Try preview features that are still in development</string>
     <string name="fingerprint">Sõrmejälg</string>
-    <string name="fpsgo_ged">FPSGO ja GED parameetrid</string>
-    <string name="fpsgo_ged_desc">Rakenda FPSGO ja GED parameetrite optimeeritud väärtused</string>
     <string name="freq_offset">Sageduse nihe</string>
     <string name="filter_games">Mängud</string>
     <string name="filter_enabled">Lubatud</string>

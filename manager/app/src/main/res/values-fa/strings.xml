@@ -110,8 +110,6 @@
     <string name="experimental_empty_title">No experiments yet</string>
     <string name="experimental_menu_desc">Try preview features that are still in development</string>
     <string name="fingerprint">اثر انگشت</string>
-    <string name="fpsgo_ged">پارامترهای FPSGO و GED</string>
-    <string name="fpsgo_ged_desc">اعمال مقادیر بهینه پارامترهای FPSGO و GED</string>
     <string name="freq_offset">افست فرکانس</string>
     <string name="filter_games">بازی ها</string>
     <string name="filter_enabled">فعال شد</string>

@@ -237,6 +237,21 @@ fi
 echo "- Extracting module banner..."
 extract "$ZIPFILE" module.banner.jpg "$MODPATH"
 
+# HyperEnhanced parts: system.prop and the MT6897 boost ceiling file
+extract "$ZIPFILE" system.prop "$MODPATH"
+case "$(getprop ro.board.platform)$(getprop ro.soc.model)" in
+*6897*)
+	echo "- Extracting boost config (MT6897)..."
+	extract "$ZIPFILE" system/vendor/etc/thermalbreakboostconfig.xml "$MODPATH"
+	;;
+*)
+	echo "- Not MT6897, skipping boost config"
+	;;
+esac
+if [ -d /data/adb/modules/HyperEnhanced ] && [ ! -f /data/adb/modules/HyperEnhanced/remove ]; then
+	echo "! HyperEnhanced is still installed. Remove it, AZenith now does its work."
+fi
+
 # Skip mountify
 touch "$MODPATH/skip_mountify"
 

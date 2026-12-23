@@ -88,8 +88,7 @@ import zx.azenith.ui.util.ConfigUtils
  * carry no keys of their own.
  */
 private val FPSGO_ROW_ITEMS: Map<String, Int> = mapOf(
-    "fpsgo.enable" to 1,
-    "fpsgo.ged" to 3,)
+    "fpsgo.enable" to 1,)
 
 @Composable
 fun FpsGoSettings(navController: NavController) {
@@ -116,7 +115,6 @@ fun FpsGoSettings(navController: NavController) {
     val coroutineScope = rememberCoroutineScope()
 
     val fpsgostate = remember { mutableStateOf<Boolean?>(null) }
-    val fpsgogedstate = remember { mutableStateOf<Boolean?>(null) }
 
     // One-shot read of the two props; the toggles assign back into these
     // holders so the switch tracks the tap immediately rather than only
@@ -125,7 +123,6 @@ fun FpsGoSettings(navController: NavController) {
         withContext(Dispatchers.IO) {
             val cfg = ConfigUtils.load()
             fpsgostate.value = cfg.useFpsgo
-            fpsgogedstate.value = cfg.fpsged
         }
     }
 
@@ -191,33 +188,6 @@ fun FpsGoSettings(navController: NavController) {
                                                                          }
                                                                      )
                                  }
-                            }
-                        )
-                    )
-                } else {
-                    SkeletonSettingsList(rowCount = 2)
-                }
-            }
-
-            item { PrefSectionTitle(stringResource(R.string.section_prefstweaks)) }
-
-            item {
-                if (fpsgogedstate.value != null) {
-                    ExpressiveList(
-                        content = listOf(
-                            {
-                                JumpRow(activeId = jumpPulse, entryId = "fpsgo.ged") {
-                                    ExpressiveSwitchItem(
-                                                                        icon = Icons.Rounded.Speed,
-                                                                        title = stringResource(R.string.fpsgo_ged),
-                                                                        summary = stringResource(R.string.fpsgo_ged_desc),
-                                                                        checked = fpsgogedstate.value == true,
-                                                                        onCheckedChange = { isChecked ->
-                                                                            fpsgogedstate.value = isChecked
-                                                                            ConfigUtils.setBool("fpsged", isChecked)
-                                                                        }
-                                                                    )
-                                }
                             }
                         )
                     )

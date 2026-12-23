@@ -110,8 +110,6 @@
     <string name="experimental_empty_title">No experiments yet</string>
     <string name="experimental_menu_desc">Try preview features that are still in development</string>
     <string name="fingerprint">Fingrafar</string>
-    <string name="fpsgo_ged">FPSGO og GED færibreytur</string>
-    <string name="fpsgo_ged_desc">Nota hámarksgildi fyrir FPSGO og GED færibreytur</string>
     <string name="freq_offset">Tíðnifrávik</string>
     <string name="filter_games">Leikir</string>
     <string name="filter_enabled">Virkt</string>

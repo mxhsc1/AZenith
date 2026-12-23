@@ -110,8 +110,6 @@
     <string name="experimental_empty_title">No experiments yet</string>
     <string name="experimental_menu_desc">Try preview features that are still in development</string>
     <string name="fingerprint">Parmak izi</string>
-    <string name="fpsgo_ged">FPSGO ve GED parametreleri</string>
-    <string name="fpsgo_ged_desc">FPSGO ve GED parametrelerinin optimize edilmiş değerlerini uygula</string>
     <string name="freq_offset">Frekans ofseti</string>
     <string name="filter_games">Oyunlar</string>
     <string name="filter_enabled">Etkin</string>

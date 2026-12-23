@@ -110,8 +110,6 @@
     <string name="experimental_empty_title">No experiments yet</string>
     <string name="experimental_menu_desc">Try preview features that are still in development</string>
     <string name="fingerprint">ఫింగర్‌ప్రింట్</string>
-    <string name="fpsgo_ged">FPSGO మరియు GED పారామితులు</string>
-    <string name="fpsgo_ged_desc">FPSGO మరియు GED పారామితి ఆప్టిమైజేషన్ విలువలను వర్తించండి</string>
     <string name="freq_offset">ఫ్రీక్వెన్సీ ఆఫ్‌సెట్</string>
     <string name="filter_games">ఆటలు</string>
     <string name="filter_enabled">ప్రారంభించబడింది</string>

@@ -103,6 +103,11 @@ class TweakViewModel : ViewModel() {
     var currentRenderer by mutableStateOf<String?>(null)
     var currentRefreshRate by mutableStateOf<Int?>(null)
     var thermalState by mutableStateOf<Boolean?>(null)
+
+    var memoryTuneState by mutableStateOf<Boolean?>(null)
+    var netPresetsState by mutableStateOf<Boolean?>(null)
+    var touchPresetState by mutableStateOf<Boolean?>(null)
+    var stopThrottleState by mutableStateOf<Boolean?>(null)
     
     var isRendererLoading by mutableStateOf(false)
         private set
@@ -123,7 +128,10 @@ class TweakViewModel : ViewModel() {
         "schedtunes",
         "sfl",
         "justintime",
-        "fpsged",
+        "memory_tune",
+        "net_presets",
+        "touch_preset",
+        "stop_throttle",
         "mali_sched",
         "walttunes",
         "disable_trace",
@@ -309,6 +317,10 @@ class TweakViewModel : ViewModel() {
                 dndState = cfg.dnd
                 fstrimState = cfg.fstrim
                 thermalState = cfg.thermalcore
+                memoryTuneState = cfg.memoryTune
+                netPresetsState = cfg.netPresets
+                touchPresetState = cfg.touchPreset
+                stopThrottleState = cfg.stopThrottle
 
                 refreshDisplayState(context)
             }
@@ -571,6 +583,37 @@ class TweakViewModel : ViewModel() {
         appPriorState = checked
         viewModelScope.launch(Dispatchers.IO) {
             ConfigUtils.setBool("app_priority", checked)
+        }
+    }
+
+    fun updateMemoryTune(checked: Boolean) {
+        memoryTuneState = checked
+        viewModelScope.launch(Dispatchers.IO) {
+            ConfigUtils.setBool("memory_tune", checked)
+            // The daemon swaps the saved I/O schedulers; show the new ones.
+            delay(2000)
+            loadIOSchedulersInternal()
+        }
+    }
+
+    fun updateNetPresets(checked: Boolean) {
+        netPresetsState = checked
+        viewModelScope.launch(Dispatchers.IO) {
+            ConfigUtils.setBool("net_presets", checked)
+        }
+    }
+
+    fun updateTouchPreset(checked: Boolean) {
+        touchPresetState = checked
+        viewModelScope.launch(Dispatchers.IO) {
+            ConfigUtils.setBool("touch_preset", checked)
+        }
+    }
+
+    fun updateStopThrottle(checked: Boolean) {
+        stopThrottleState = checked
+        viewModelScope.launch(Dispatchers.IO) {
+            ConfigUtils.setBool("stop_throttle", checked)
         }
     }
 

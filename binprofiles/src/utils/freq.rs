@@ -15,7 +15,7 @@
 //! CPU frequency reads/writes (plain sysfs and the MediaTek PPM path).
 
 use crate::utils::logging::log_debug;
-use crate::utils::props::{get_curprofile, get_limiter, get_litemode};
+use crate::utils::props::{get_curprofile, get_limiter};
 use crate::utils::sysfs::{chmod, write_lock, write_unlock};
 use std::fs;
 use std::path::Path;
@@ -57,15 +57,6 @@ pub fn setfreqs(file: &str, target: u64) -> u64 {
         .iter()
         .min_by_key(|&&f| (f as i64 - target as i64).abs())
         .unwrap_or(&target)
-}
-
-/// Maximum GPU frequency parsed from the MediaTek OPP dump.
-pub fn get_mtk_gpu_max_freq() -> Option<u64> {
-    let content = fs::read_to_string("/proc/gpufreq/gpufreq_opp_dump").unwrap_or_default();
-    content.lines()
-        .filter(|line: &&str| line.contains("freq = "))
-        .filter_map(|line: &str| line.split("freq = ").nth(1)?.split_whitespace().next()?.parse::<u64>().ok())
-        .max()
 }
 
 /// Re-apply the balanced frequency at runtime
@@ -195,72 +186,45 @@ pub fn setgamefreqppm() {
         return;
     }
 
-    let litemode = get_litemode();
     let mut cluster = 0;
 
     if let Ok(paths) = glob::glob("/sys/devices/system/cpu/cpufreq/policy*") {
         for path in paths.flatten() {
             let p_str = path.to_str().unwrap();
-            let policy_name = path.file_name().unwrap_or_default().to_string_lossy();
+            let (minfreq, maxfreq) = hardware_range(p_str);
 
-            let cpu_maxfreq: u64 = fs::read_to_string(format!("{}/cpuinfo_max_freq", p_str))
-                .unwrap_or_default().trim().parse().unwrap_or(0);
-            let avail_file = format!("{}/scaling_available_frequencies", p_str);
-
-            // Encore: lite mode => max stays at max, min goes to mid freq
-            let cpu_minfreq = if litemode {
-                which_midfreq(&avail_file).unwrap_or(cpu_maxfreq)
-            } else {
-                cpu_maxfreq
-            };
-
-            let max_cmd = format!("{} {}", cluster, cpu_maxfreq);
-            let min_cmd = format!("{} {}", cluster, cpu_minfreq);
-
-            write_lock(&max_cmd, "/proc/ppm/policy/hard_userlimit_max_cpu_freq");
-            write_lock(&min_cmd, "/proc/ppm/policy/hard_userlimit_min_cpu_freq");
-            write_lock(&max_cmd, "/proc/ppm/policy/userlimit_max_cpu_freq");
-            write_lock(&min_cmd, "/proc/ppm/policy/userlimit_min_cpu_freq");
-            write_lock(&cpu_maxfreq.to_string(), &format!("{}/scaling_max_freq", p_str));
-            write_lock(&cpu_minfreq.to_string(), &format!("{}/scaling_min_freq", p_str));
-
-            log_debug("cpu", &format!("set policy={} maxfreq={} minfreq={}", policy_name, cpu_maxfreq, cpu_minfreq));
+            write_unlock(&format!("{} {}", cluster, maxfreq), "/proc/ppm/policy/hard_userlimit_max_cpu_freq");
+            write_unlock(&format!("{} {}", cluster, minfreq), "/proc/ppm/policy/hard_userlimit_min_cpu_freq");
+            write_unlock(&format!("{} {}", cluster, maxfreq), "/proc/ppm/policy/userlimit_max_cpu_freq");
+            write_unlock(&format!("{} {}", cluster, minfreq), "/proc/ppm/policy/userlimit_min_cpu_freq");
+            write_unlock(&maxfreq.to_string(), &format!("{}/scaling_max_freq", p_str));
+            write_unlock(&minfreq.to_string(), &format!("{}/scaling_min_freq", p_str));
             cluster += 1;
         }
     }
 }
 
+/// Performance never pins the CPU: the governor keeps the full hardware range.
 pub fn setgamefreq() {
-    let litemode = get_litemode();
-
-    if let Ok(paths) = glob::glob("/sys/devices/system/cpu/*/cpufreq") {
+    if let Ok(paths) = glob::glob("/sys/devices/system/cpu/cpufreq/policy*") {
         for path in paths.flatten() {
             let p_str = path.to_str().unwrap();
-            let policy_name = path.parent()
-                .and_then(|p: &Path| p.file_name())
-                .unwrap_or_default()
-                .to_string_lossy();
+            let (minfreq, maxfreq) = hardware_range(p_str);
 
-            let cpu_maxfreq: u64 = fs::read_to_string(format!("{}/cpuinfo_max_freq", p_str))
-                .unwrap_or_default().trim().parse().unwrap_or(0);
-            let avail_file = format!("{}/scaling_available_frequencies", p_str);
-
-            let cpu_minfreq = if litemode {
-                which_midfreq(&avail_file).unwrap_or(cpu_maxfreq)
-            } else {
-                cpu_maxfreq
-            };
-
-            write_lock(&cpu_maxfreq.to_string(), &format!("{}/scaling_max_freq", p_str));
-            write_lock(&cpu_minfreq.to_string(), &format!("{}/scaling_min_freq", p_str));
-
-            log_debug("cpu", &format!("set policy={} maxfreq={} minfreq={}", policy_name, cpu_maxfreq, cpu_minfreq));
+            write_unlock(&maxfreq.to_string(), &format!("{}/scaling_max_freq", p_str));
+            write_unlock(&minfreq.to_string(), &format!("{}/scaling_min_freq", p_str));
+            log_debug("cpu", &format!("set policy={} maxfreq={} minfreq={}", p_str, maxfreq, minfreq));
         }
     }
+}
 
-    if let Ok(sc_paths) = glob::glob("/sys/devices/system/cpu/cpufreq/policy*/scaling_*_freq") {
-        for sp in sc_paths.flatten() {
-            chmod(sp.to_str().unwrap(), 0o444);
-        }
-    }
+fn hardware_range(policy: &str) -> (u64, u64) {
+    let read = |name: &str| -> u64 {
+        fs::read_to_string(format!("{}/{}", policy, name))
+            .unwrap_or_default()
+            .trim()
+            .parse()
+            .unwrap_or(0)
+    };
+    (read("cpuinfo_min_freq"), read("cpuinfo_max_freq"))
 }

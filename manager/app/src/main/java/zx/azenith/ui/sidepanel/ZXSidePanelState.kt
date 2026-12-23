@@ -314,6 +314,8 @@ class ZXSidePanelStateHolder {
     var onBrightnessCommittedRequest: ((Int) -> Unit)? = null
     var onVolumeChangedRequest: ((Int, Boolean) -> Unit)? = null
     var onVolumeCommittedRequest: ((Int, Boolean) -> Unit)? = null
+    var onCleanupRequest: (() -> Unit)? = null
+    var cleanupRunning by mutableStateOf(false)
 
     val activeWidgets = mutableStateListOf<String>().apply {
         addAll(DEFAULT_ACTIVE_WIDGETS)
@@ -998,9 +1000,15 @@ class ZXSidePanelStateHolder {
         if (idx == -1) return
         val tool = quickTools[idx]
         if (toolId == "cleanup") {
-            cpuLoad = (cpuLoad - 15).coerceAtLeast(18)
-            gpuLoad = (gpuLoad - 12).coerceAtLeast(15)
-            showToast("Memory cleaned — freed 1.4 GB RAM", "cleaning_services")
+            if (cleanupRunning) return
+            val request = onCleanupRequest
+            if (request == null) {
+                showToast("Memory cleanup is not available", "cleaning_services")
+                return
+            }
+            cleanupRunning = true
+            showToast("Cleaning memory…", "cleaning_services")
+            request()
             return
         }
         val updated = tool.copy(active = !tool.active)

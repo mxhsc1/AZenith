@@ -17,7 +17,7 @@
 //! All three profiles deliberately share the same step order:
 //!
 //! 1. `apply_ppm_policy_status`
-//! 2. FPSGO
+//! 2. FPSGO (owned by `crate::hyper`)
 //! 3. GED KPI
 //! 4. DRAM boost
 //! 5. `cpufreq` cci/power mode
@@ -171,7 +171,6 @@ fn apply_mali_power_policy(policy: &str) {
 
 pub fn mediatek_balance() {
     apply_ppm_policy_status("1");
-    write_lock("2", "/sys/kernel/fpsgo/common/force_onoff");
     write_lock("1", "/sys/module/sspm_v3/holders/ged/parameters/is_GED_KPI_enabled");
     write_lock("0", "/sys/devices/platform/boot_dramboost/dramboost/dramboost");
     write_lock("0", "/proc/cpufreq/cpufreq_cci_mode");
@@ -182,10 +181,6 @@ pub fn mediatek_balance() {
     
     write_lock("stop 0", "/proc/mtk_batoc_throttling/battery_oc_protect_stop");
     write_lock("1", "/sys/kernel/eara_thermal/enable");
-    write_unlock("1", "/sys/kernel/fpsgo/fbt/thrm_enable");
-    write_unlock("65", "/sys/kernel/fpsgo/fbt/thrm_temp_th");
-    write_unlock("-1", "/sys/kernel/fpsgo/fbt/thrm_limit_cpu");
-    write_unlock("-1", "/sys/kernel/fpsgo/fbt/thrm_sub_cpu");
     for path in glob::glob("/sys/class/thermal/thermal_zone*/mode").into_iter().flatten().flatten() {
         if let Some(p_str) = path.to_str() {
             write_unlock("enabled", p_str);
@@ -207,32 +202,16 @@ pub fn mediatek_balance() {
 pub fn mediatek_performance() {
     apply_ppm_policy_status("0");
 
-    // FPSGO is only turned off when the user disables it via `use_fpsgo`.
-    if !cfg().use_fpsgo {
-        write_lock("0", "/sys/kernel/fpsgo/common/force_onoff");
-    }
-    if let Ok(paths) = glob::glob("/sys/kernel/fpsgo/fbt/limit_*") {
-        for path in paths.flatten() {
-            if let Some(p_str) = path.to_str() {
-                write_lock("9999000", p_str);
-            }
-        }
-    }
-
-    write_lock("0", "/sys/module/sspm_v3/holders/ged/parameters/is_GED_KPI_enabled");
-    write_lock("1", "/sys/devices/platform/boot_dramboost/dramboost/dramboost");
+    write_lock("1", "/sys/module/sspm_v3/holders/ged/parameters/is_GED_KPI_enabled");
+    write_lock("0", "/sys/devices/platform/boot_dramboost/dramboost/dramboost");
     write_lock("1", "/proc/cpufreq/cpufreq_cci_mode");
     write_lock("3", "/proc/cpufreq/cpufreq_power_mode");
-    apply_gpu_opp_limit(get_mtk_gpu_max_freq(), "0");
+    apply_gpu_opp_limit(Some(0), "-1");
     write_lock("0", "/sys/devices/system/cpu/eas/enable");
     apply_gpu_power_limited("1");
     
     write_lock("stop 1", "/proc/mtk_batoc_throttling/battery_oc_protect_stop");
     write_lock("0", "/sys/kernel/eara_thermal/enable");
-    write_lock("0", "/sys/kernel/fpsgo/fbt/thrm_enable");
-    write_lock("300000", "/sys/kernel/fpsgo/fbt/thrm_temp_th");
-    write_lock("-1", "/sys/kernel/fpsgo/fbt/thrm_limit_cpu");
-    write_lock("-1", "/sys/kernel/fpsgo/fbt/thrm_sub_cpu");
     write_lock("0", "/proc/ppm/cobra_limit_to_budget");
     write_lock("0", "/proc/ppm/cobra_budget_to_limit");
     write_lock("disable", "/proc/gpufreqv2/aging_mode");
@@ -251,20 +230,13 @@ pub fn mediatek_performance() {
             }
         }
     }
-    apply_dvfsrc("0", "0", "performance");
-    apply_dram_freq(true);
-    apply_mali_power_policy("always_on");
-
-    // Re-apply and lock PPM hard_userlimit + cpufreq scaling_min/max after
-    // PPM_POLICY_THERMAL/FORCE_LIMIT/USER_LIMIT are disabled so all clusters
-    // stay pinned at cpuinfo_max_freq.
-    setgamefreqppm();
-    setgov("performance");
+    apply_dvfsrc("255", "-1", "userspace");
+    apply_dram_freq(false);
+    apply_mali_power_policy("coarse_demand");
 }
 
 pub fn mediatek_powersave() {
     apply_ppm_policy_status("1");
-    write_lock("2", "/sys/kernel/fpsgo/common/force_onoff");
     write_lock("1", "/sys/module/sspm_v3/holders/ged/parameters/is_GED_KPI_enabled");
     write_lock("0", "/sys/devices/platform/boot_dramboost/dramboost/dramboost");
     write_lock("0", "/proc/cpufreq/cpufreq_cci_mode");
@@ -275,10 +247,6 @@ pub fn mediatek_powersave() {
     
     write_lock("stop 0", "/proc/mtk_batoc_throttling/battery_oc_protect_stop");
     write_lock("1", "/sys/kernel/eara_thermal/enable");
-    write_unlock("1", "/sys/kernel/fpsgo/fbt/thrm_enable");
-    write_unlock("65", "/sys/kernel/fpsgo/fbt/thrm_temp_th");
-    write_unlock("-1", "/sys/kernel/fpsgo/fbt/thrm_limit_cpu");
-    write_unlock("-1", "/sys/kernel/fpsgo/fbt/thrm_sub_cpu");
     for path in glob::glob("/sys/class/thermal/thermal_zone*/mode").into_iter().flatten().flatten() {
         if let Some(p_str) = path.to_str() {
             write_unlock("enabled", p_str);

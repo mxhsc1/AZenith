@@ -110,8 +110,6 @@
     <string name="experimental_empty_title">No experiments yet</string>
     <string name="experimental_menu_desc">Try preview features that are still in development</string>
     <string name="fingerprint">Хурууны хээ</string>
-    <string name="fpsgo_ged">FPSGO болон GED параметрүүд</string>
-    <string name="fpsgo_ged_desc">FPSGO болон GED параметрийн оновчтой утгыг хэрэглэх</string>
     <string name="freq_offset">Давтамжийн зөрүү</string>
     <string name="filter_games">Тоглоомууд</string>
     <string name="filter_enabled">Идэвхжүүлсэн</string>

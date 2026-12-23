@@ -110,8 +110,6 @@
     <string name="experimental_empty_title">No experiments yet</string>
     <string name="experimental_menu_desc">Try preview features that are still in development</string>
     <string name="fingerprint">Մատնահետք</string>
-    <string name="fpsgo_ged">FPSGO և GED պարամետրեր</string>
-    <string name="fpsgo_ged_desc">Կիրառել FPSGO և GED պարամետրերի օպտիմիզացված արժեքները</string>
     <string name="freq_offset">Հաճախականության շեղում</string>
     <string name="filter_games">Խաղեր</string>
     <string name="filter_enabled">Միացված է</string>

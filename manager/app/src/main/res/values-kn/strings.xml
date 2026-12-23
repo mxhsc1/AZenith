@@ -110,8 +110,6 @@
     <string name="experimental_empty_title">No experiments yet</string>
     <string name="experimental_menu_desc">Try preview features that are still in development</string>
     <string name="fingerprint">ಫಿಂಗರ್‌ಪ್ರಿಂಟ್</string>
-    <string name="fpsgo_ged">FPSGO ಮತ್ತು GED ಪ್ಯಾರಾಮೀಟರ್‌ಗಳು</string>
-    <string name="fpsgo_ged_desc">FPSGO ಮತ್ತು GED ಪ್ಯಾರಾಮೀಟರ್ ಆಪ್ಟಿಮೈಸೇಶನ್ ಮೌಲ್ಯಗಳನ್ನು ಅನ್ವಯಿಸಿ</string>
     <string name="freq_offset">ಆವೃತ್ತಿ ಆಫ್ಸೆಟ್</string>
     <string name="filter_games">ಆಟಗಳು</string>
     <string name="filter_enabled">ಸಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ</string>

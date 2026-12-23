@@ -27,6 +27,7 @@ mod config;
 mod core;
 mod daemon;
 mod fileops;
+mod hyper;
 mod io;
 mod ipc;
 mod log;

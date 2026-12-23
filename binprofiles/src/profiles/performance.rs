@@ -45,7 +45,14 @@ pub fn performance_profile() {
 
     // 2. Resolve governor CPU / I/O scheduler / Mali GPU
     let c = cfg();
-    let cpu_gov = first_or(&[&c.custom_performance_cpu_gov], "powersave");
+    let cpu_gov = first_or(
+        &[
+            &c.custom_performance_cpu_gov,
+            &c.custom_default_cpu_gov,
+            &c.default_cpu_gov,
+        ],
+        "schedutil",
+    );
     let io_scheduler = first_or(
         &[
             &c.custom_performance_io,
@@ -67,11 +74,7 @@ pub fn performance_profile() {
     apply_cpu_freq(CpuFreqMode::MaxAvailable);
 
     // 5. Log frequency mode
-    if !lite_mode {
-        log_info("cpu", "set freq mode=max_available");
-    } else {
-        log_info("cpu", "set freq mode=normal");
-    }
+    log_info("cpu", "set freq mode=unpinned");
 
     // 6. Shared tweaks
     apply_common_tweaks(&TWEAKS);
@@ -89,6 +92,8 @@ pub fn performance_profile() {
 
     // 9. Drop caches last, once every other node has been written
     apply_drop_caches(TWEAKS.drop_caches);
+
+    crate::hyper::reapply();
 
     // 10. Done
     log_info("profiles", "performance profile applied");

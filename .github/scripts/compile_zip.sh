@@ -26,6 +26,8 @@ need_integrity=(
     "mainfiles/module.banner.jpg"
 	"mainfiles/azenithApplist.json"
     "mainfiles/AZenith.apk"
+	"mainfiles/system.prop"
+	"mainfiles/system/vendor"
 )
 
 # Version info

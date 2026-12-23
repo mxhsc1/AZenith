@@ -110,8 +110,6 @@
     <string name="experimental_empty_title">No experiments yet</string>
     <string name="experimental_menu_desc">Try preview features that are still in development</string>
     <string name="fingerprint">Pirkstu nospiedums</string>
-    <string name="fpsgo_ged">FPSGO un GED parametri</string>
-    <string name="fpsgo_ged_desc">Lietot FPSGO un GED parametru optimizācijas vērtības</string>
     <string name="freq_offset">Frekvences novirze</string>
     <string name="filter_games">Spēles</string>
     <string name="filter_enabled">Iespējots</string>

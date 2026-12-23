@@ -96,6 +96,14 @@ pub struct AZenithConfig {
     pub use_fpsgo: bool,
     pub fpsged: bool,
 
+    // HyperEnhanced features
+    pub memory_tune: bool,
+    pub net_presets: bool,
+    pub touch_preset: bool,
+    pub stop_throttle: bool,
+    pub mem_io_saved: String,
+    pub perf_gov_unpinned: bool,
+
     // Standby Charge
     #[serde(alias = "bypass_chg")]
     pub standby_chg: bool,
@@ -165,8 +173,16 @@ impl Default for AZenithConfig {
             disable_trace: false,
             kill_logd: false,
             disable_thermal: false,
-            use_fpsgo: false,
+            use_fpsgo: true,
             fpsged: false,
+
+            // HyperEnhanced features
+            memory_tune: false,
+            net_presets: false,
+            touch_preset: false,
+            stop_throttle: false,
+            mem_io_saved: String::new(),
+            perf_gov_unpinned: false,
 
             // Standby Charge
             standby_chg: false,
@@ -233,6 +249,12 @@ impl AZenithConfig {
             "disable_thermal" => Ok(self.disable_thermal.to_string()),
             "use_fpsgo" => Ok(self.use_fpsgo.to_string()),
             "fpsged" => Ok(self.fpsged.to_string()),
+            "memory_tune" => Ok(self.memory_tune.to_string()),
+            "net_presets" => Ok(self.net_presets.to_string()),
+            "touch_preset" => Ok(self.touch_preset.to_string()),
+            "stop_throttle" => Ok(self.stop_throttle.to_string()),
+            "perf_gov_unpinned" => Ok(self.perf_gov_unpinned.to_string()),
+            "mem_io_saved" => Ok(self.mem_io_saved.clone()),
             "standby_chg" | "bypass_chg" => Ok(self.standby_chg.to_string()),
             "standby_path" | "bypass_path" => Ok(self.standby_path.clone()),
             _ => Err(format!("unknown config key: {key}")),
@@ -304,6 +326,12 @@ impl AZenithConfig {
             "disable_thermal" => self.disable_thermal = parse_b(key, val)?,
             "use_fpsgo" => self.use_fpsgo = parse_b(key, val)?,
             "fpsged" => self.fpsged = parse_b(key, val)?,
+            "memory_tune" => self.memory_tune = parse_b(key, val)?,
+            "net_presets" => self.net_presets = parse_b(key, val)?,
+            "touch_preset" => self.touch_preset = parse_b(key, val)?,
+            "stop_throttle" => self.stop_throttle = parse_b(key, val)?,
+            "perf_gov_unpinned" => self.perf_gov_unpinned = parse_b(key, val)?,
+            "mem_io_saved" => self.mem_io_saved = val.to_string(),
             "standby_chg" | "bypass_chg" => self.standby_chg = parse_b(key, val)?,
             "standby_path" | "bypass_path" => self.standby_path = val.to_string(),
             _ => return Err(format!("unknown config key: {key}")),

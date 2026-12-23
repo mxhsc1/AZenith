@@ -110,8 +110,6 @@
     <string name="experimental_empty_title">No experiments yet</string>
     <string name="experimental_menu_desc">Try preview features that are still in development</string>
     <string name="fingerprint">Fingerprint</string>
-    <string name="fpsgo_ged">FPSGO at GED parameter</string>
-    <string name="fpsgo_ged_desc">Ilapat ang optimized values ng FPSGO at GED parameter</string>
     <string name="freq_offset">Frequency offset</string>
     <string name="filter_games">Mga laro</string>
     <string name="filter_enabled">Pinagana</string>

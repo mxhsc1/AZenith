@@ -89,7 +89,6 @@ pub fn init_cpu_governor() {
         .trim()
         .to_string();
         
-    let performance_gov = "performance";
     let powersave_gov = "powersave";
 
     let current_cfg = archconfig::load();
@@ -129,9 +128,14 @@ pub fn init_cpu_governor() {
         if c.custom_powersave_cpu_gov.is_empty() {
             c.custom_powersave_cpu_gov = powersave_gov.to_string();
         }
-        if c.custom_performance_cpu_gov.is_empty() {
-            c.custom_performance_cpu_gov = performance_gov.to_string();
+        // Earlier builds saved "performance" here, which pins every cluster at
+        // maximum. Replace it once; choosing it again later is respected.
+        if c.custom_performance_cpu_gov.is_empty()
+            || (!c.perf_gov_unpinned && c.custom_performance_cpu_gov == "performance")
+        {
+            c.custom_performance_cpu_gov = c.default_cpu_gov.clone();
         }
+        c.perf_gov_unpinned = true;
     });
 
     log_info("cpu", "governor init complete");

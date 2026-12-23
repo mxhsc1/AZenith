@@ -19,6 +19,7 @@ mod utils;
 mod chipsets;
 mod profiles;
 mod prefs;
+mod hyper;
 mod utility;
 
 use std::env;
@@ -44,6 +45,15 @@ fn main() {
                 let _ = Command::new("sync").status();
             }
             // Merged from binutils.
+            "hyper" => match args.get(2).map(String::as_str) {
+                Some("sync") => hyper::sync(
+                    args.get(3).is_some_and(|g| g == "1"),
+                    args.get(4).map_or("", String::as_str),
+                ),
+                Some("stop") => hyper::stop(),
+                Some("zram") => hyper::zram(),
+                _ => {}
+            },
             "setsgov" => if args.len() > 2 { utility::setsgov(&args[2]) },
             "setsIO" => if args.len() > 2 { utility::sets_io(&args[2]) },
             "setsMaliGov" => if args.len() > 2 { utility::sets_mali_gov(&args[2]) },

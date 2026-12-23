@@ -110,8 +110,6 @@
     <string name="experimental_empty_title">No experiments yet</string>
     <string name="experimental_menu_desc">Try preview features that are still in development</string>
     <string name="fingerprint">கைரேகை</string>
-    <string name="fpsgo_ged">FPSGO மற்றும் GED அளவுருக்கள்</string>
-    <string name="fpsgo_ged_desc">FPSGO மற்றும் GED அளவுரு உகந்த மதிப்புகளைப் பயன்படுத்துகிறது</string>
     <string name="freq_offset">அதிர்வெண் மாற்று</string>
     <string name="filter_games">விளையாட்டுகள்</string>
     <string name="filter_enabled">இயக்கப்பட்டது</string>

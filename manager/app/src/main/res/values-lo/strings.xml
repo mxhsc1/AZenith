@@ -110,8 +110,6 @@
     <string name="experimental_empty_title">No experiments yet</string>
     <string name="experimental_menu_desc">Try preview features that are still in development</string>
     <string name="fingerprint">ລາຍນິ້ວມື</string>
-    <string name="fpsgo_ged">ຕົວກຳນົດ FPSGO ແລະ GED</string>
-    <string name="fpsgo_ged_desc">ນຳໃຊ້ຄ່າທີ່ດີທີ່ສຸດຂອງ FPSGO ແລະ GED</string>
     <string name="freq_offset">ການປ່ຽນຄວາມຖີ່</string>
     <string name="filter_games">ເກມ</string>
     <string name="filter_enabled">ເປີດໃຊ້ແລ້ວ</string>

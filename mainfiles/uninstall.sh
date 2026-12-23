@@ -16,6 +16,10 @@
 # limitations under the License.
 #
 
+# Thermal services may have been stopped for a running game
+start mi_thermald 2>/dev/null
+start thermald 2>/dev/null
+
 q() {
     pkill -9 -f "$1"
 }

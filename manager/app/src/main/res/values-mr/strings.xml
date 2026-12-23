@@ -110,8 +110,6 @@
     <string name="experimental_empty_title">No experiments yet</string>
     <string name="experimental_menu_desc">Try preview features that are still in development</string>
     <string name="fingerprint">फिंगरप्रिंट</string>
-    <string name="fpsgo_ged">FPSGO आणि GED पॅरामीटर्स</string>
-    <string name="fpsgo_ged_desc">FPSGO आणि GED पॅरामीटर ऑप्टिमायझेशन मूल्ये लागू करा</string>
     <string name="freq_offset">फ्रिक्वेंसी ऑफसेट</string>
     <string name="filter_games">खेळ</string>
     <string name="filter_enabled">सक्षम केले</string>

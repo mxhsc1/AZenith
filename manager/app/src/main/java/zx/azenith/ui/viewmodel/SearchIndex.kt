@@ -250,6 +250,38 @@ object SearchIndex {
             target = SearchTarget.Pager("tweaks")
         ),
         SearchEntry(
+            id = "tweaks.touch_preset",
+            titleRes = R.string.touch_presets,
+            summaryRes = R.string.touch_presets_desc,
+            icon = Icons.Rounded.TouchApp,
+            group = SearchGroup.Tweaks,
+            target = SearchTarget.Pager("tweaks")
+        ),
+        SearchEntry(
+            id = "tweaks.stop_throttle",
+            titleRes = R.string.stop_throttle,
+            summaryRes = R.string.stop_throttle_desc,
+            icon = Icons.Rounded.LocalFireDepartment,
+            group = SearchGroup.Tweaks,
+            target = SearchTarget.Pager("tweaks")
+        ),
+        SearchEntry(
+            id = "tweaks.memory_tune",
+            titleRes = R.string.memory_tuning,
+            summaryRes = R.string.memory_tuning_desc,
+            icon = Icons.Rounded.Memory,
+            group = SearchGroup.Tweaks,
+            target = SearchTarget.Pager("tweaks")
+        ),
+        SearchEntry(
+            id = "tweaks.net_presets",
+            titleRes = R.string.net_presets,
+            summaryRes = R.string.net_presets_desc,
+            icon = Icons.Rounded.Wifi,
+            group = SearchGroup.Tweaks,
+            target = SearchTarget.Pager("tweaks")
+        ),
+        SearchEntry(
             id = "tweaks.fstrim",
             titleRes = R.string.trim_filesystem,
             summaryRes = R.string.trim_filesystem_desc,
@@ -582,16 +614,6 @@ object SearchIndex {
             group = SearchGroup.FpsGo,
             target = SearchTarget.Route("fpsgoscreen")
         ),
-        SearchEntry(
-            id = "fpsgo.ged",
-            titleRes = R.string.fpsgo_ged,
-            summaryRes = R.string.fpsgo_ged_desc,
-            icon = Icons.Rounded.Speed,
-            group = SearchGroup.FpsGo,
-            target = SearchTarget.Route("fpsgoscreen"),
-            keywordsRes = listOf(R.string.str_fpsgo_frame_per_second_go_is_a)
-        ),
-
         // --- Preference tweaks --------------------------------------------
         SearchEntry(
             id = "prefs.section",
