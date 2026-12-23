@@ -2385,7 +2385,7 @@ private fun NetworkPingWidget(
             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 12.dp)
         ) {
             Column(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().clickable { state.toggleWifiLowLatency() },
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
@@ -2402,7 +2402,7 @@ private fun NetworkPingWidget(
                     color = scheme.primary
                 )
                 Text(
-                    text = "Ping",
+                    text = if (state.wifiLowLatency) "Low lat." else "Ping",
                     style = MaterialTheme.typography.labelSmall,
                     color = scheme.onSurfaceVariant
                 )
@@ -2415,7 +2415,7 @@ private fun NetworkPingWidget(
         contentPadding = PaddingValues(16.dp)
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().clickable { state.toggleWifiLowLatency() },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -2438,7 +2438,7 @@ private fun NetworkPingWidget(
                     }
                 }
                 Text(
-                    text = "Network acceleration",
+                    text = "Low-latency Wi-Fi: " + if (state.wifiLowLatency) "On" else "Off",
                     style = MaterialTheme.typography.titleSmall,
                     color = scheme.onSurface
                 )
@@ -2467,7 +2467,7 @@ private fun ThermalBatteryWidget(
             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 12.dp)
         ) {
             Column(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().clickable { state.triggerQuickTool("bypass_charging") },
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
@@ -2497,7 +2497,7 @@ private fun ThermalBatteryWidget(
         contentPadding = PaddingValues(16.dp)
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().clickable { state.triggerQuickTool("bypass_charging") },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {

@@ -517,6 +517,7 @@ class ZXSidePanelService : Service(), LifecycleOwner, ViewModelStoreOwner, Saved
         }
         panelState.onToggleRecord = { onMonitorTap() }
         panelState.onCleanupRequest = { cleanMemory() }
+        panelState.onQuickToolRequest = { runQuickTool(it) }
         panelState.onSelectProfileRequest = { profileCode ->
             applyDaemonProfile(profileCode)
         }
@@ -650,6 +651,7 @@ class ZXSidePanelService : Service(), LifecycleOwner, ViewModelStoreOwner, Saved
     }
 
     override fun onDestroy() {
+        if (checkRootGranted()) Thread { runCatching { panelActions.sync(null) } }.start()
         isServiceActive = false
         unregisterHardwareSyncObservers()
         stopFpsChoreographer()
@@ -1843,6 +1845,9 @@ class ZXSidePanelService : Service(), LifecycleOwner, ViewModelStoreOwner, Saved
                     }
                 } catch (_: Exception) {
                 }
+                if (checkRootGranted()) {
+                    runCatching { panelActions.sync(if (isViewAttached) activeGamePackage else null) }
+                }
                 delay(550L)
             }
         }
@@ -2081,6 +2086,28 @@ class ZXSidePanelService : Service(), LifecycleOwner, ViewModelStoreOwner, Saved
      * Real memory cleanup: kills the cached background processes (`am kill-all`, the foreground game and
      * running services are left alone) and reports how much available memory actually changed.
      */
+    private val panelActions by lazy { ZXSidePanelActions(panelState, prefs) }
+
+    private fun runQuickTool(toolId: String) {
+        serviceScope.launch(Dispatchers.IO) {
+            val message = if (!checkRootGranted()) {
+                "This needs root access"
+            } else {
+                when (toolId) {
+                    "screenshot" -> {
+                        withContext(Dispatchers.Main) { collapsePanel() }
+                        delay(600)
+                        panelActions.screenshot()
+                    }
+                    "record" -> panelActions.toggleRecording()
+                    "bypass_charging" -> panelActions.toggleStandbyCharge()
+                    else -> return@launch
+                }
+            }
+            withContext(Dispatchers.Main) { panelState.showToast(message, "check_circle") }
+        }
+    }
+
     private fun cleanMemory() {
         serviceScope.launch(Dispatchers.IO) {
             var message = "Memory cleanup failed"

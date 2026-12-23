@@ -294,10 +294,10 @@ class ZXSidePanelStateHolder {
     )
 
     val antiInterference = mutableStateListOf(
-        SidePanelAntiInterferenceItem(id = "dnd", name = "Mute notifications", icon = "notifications_off", active = true),
+        SidePanelAntiInterferenceItem(id = "dnd", name = "Mute notifications", icon = "notifications_off", active = false),
         SidePanelAntiInterferenceItem(id = "calls", name = "Reject calls", icon = "phone_disabled", active = false),
-        SidePanelAntiInterferenceItem(id = "gestures", name = "Lock gestures", icon = "swipe_vertical", active = true),
-        SidePanelAntiInterferenceItem(id = "autobright", name = "Lock brightness", icon = "brightness_lock", active = true)
+        SidePanelAntiInterferenceItem(id = "gestures", name = "Lock gestures", icon = "swipe_vertical", active = false),
+        SidePanelAntiInterferenceItem(id = "autobright", name = "Lock brightness", icon = "brightness_lock", active = false)
     )
 
     var crosshair by mutableStateOf(SidePanelCrosshairState())
@@ -316,6 +316,9 @@ class ZXSidePanelStateHolder {
     var onVolumeCommittedRequest: ((Int, Boolean) -> Unit)? = null
     var onCleanupRequest: (() -> Unit)? = null
     var cleanupRunning by mutableStateOf(false)
+    var onQuickToolRequest: ((String) -> Unit)? = null
+    var graphicsApi by mutableStateOf("")
+    var wifiLowLatency by mutableStateOf(false)
 
     val activeWidgets = mutableStateListOf<String>().apply {
         addAll(DEFAULT_ACTIVE_WIDGETS)
@@ -403,8 +406,8 @@ class ZXSidePanelStateHolder {
         ),
         "networkPing" to SidePanelWidgetMeta(
             id = "networkPing",
-            title = "Network & ping stabilizer",
-            subtitle = "Dual Wi-Fi acceleration & live latency",
+            title = "Network & ping",
+            subtitle = "Low-latency Wi-Fi mode & live latency",
             icon = "wifi_tethering",
             category = "addons"
         ),
@@ -599,18 +602,12 @@ class ZXSidePanelStateHolder {
 
         for (i in antiInterference.indices) {
             val item = antiInterference[i]
-            val defaultActive = item.id != "calls"
-            val savedActive = prefs.getBoolean("${p}anti_${item.id}", defaultActive)
+            val defaultActive = false
+            val savedActive = prefs.getBoolean("${p}anti2_${item.id}", defaultActive)
             antiInterference[i] = item.copy(active = savedActive)
         }
 
-        for (i in quickTools.indices) {
-            val tool = quickTools[i]
-            if (tool.id != "cleanup") {
-                val savedActive = prefs.getBoolean("${p}tool_${tool.id}", false)
-                quickTools[i] = tool.copy(active = savedActive)
-            }
-        }
+        wifiLowLatency = prefs.getBoolean("${p}wifi_ll", false)
     }
 
     fun saveCurrentAppPreferences() {
@@ -641,7 +638,7 @@ class ZXSidePanelStateHolder {
         editor.putInt("${p}disp_con", contrast)
 
         for (item in antiInterference) {
-            editor.putBoolean("${p}anti_${item.id}", item.active)
+            editor.putBoolean("${p}anti2_${item.id}", item.active)
         }
         for (tool in quickTools) {
             if (tool.id != "cleanup") {
@@ -1011,10 +1008,15 @@ class ZXSidePanelStateHolder {
             request()
             return
         }
-        val updated = tool.copy(active = !tool.active)
-        quickTools[idx] = updated
-        saveCurrentAppPreferences()
-        showToast("${updated.name} ${if (updated.active) "started" else "stopped"}", updated.icon)
+        onQuickToolRequest?.invoke(tool.id)
+    }
+
+    fun toggleWifiLowLatency() {
+        wifiLowLatency = !wifiLowLatency
+        boundPrefs?.edit()
+            ?.putBoolean("gs_app_${currentAppPackage.ifEmpty { "default" }}_wifi_ll", wifiLowLatency)
+            ?.apply()
+        showToast("Low-latency Wi-Fi ${if (wifiLowLatency) "on" else "off"}", "wifi_tethering")
     }
 
     fun toggleAntiInterference(id: String) {
@@ -1121,11 +1123,12 @@ class ZXSidePanelStateHolder {
             "ping" -> cur.copy(showPing = !cur.showPing)
             "battery" -> cur.copy(showBattery = !cur.showBattery)
             "profile" -> cur.copy(showProfile = !cur.showProfile)
+            "api" -> cur.copy(showApi = !cur.showApi)
             else -> cur
         }
         // Keep at least one metric enabled
         val anyEnabled = updated.showFps || updated.showCpu || updated.showGpu ||
-            updated.showTemp || updated.showPing || updated.showBattery || updated.showProfile
+            updated.showTemp || updated.showPing || updated.showBattery || updated.showProfile || updated.showApi
         if (anyEnabled) {
             liveMonitor = updated
             saveCurrentAppPreferences()

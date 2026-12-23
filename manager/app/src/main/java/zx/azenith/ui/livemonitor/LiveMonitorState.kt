@@ -28,6 +28,7 @@ data class SidePanelLiveMonitorState(
     val showPing: Boolean = false,
     val showBattery: Boolean = false,
     val showProfile: Boolean = false,
+    val showApi: Boolean = false,
     val opacity: Int = 92,
     val scalePercent: Int = 100,
     val tempSource: String = "soc"
@@ -44,6 +45,7 @@ fun loadLiveMonitorState(prefs: SharedPreferences, prefix: String): SidePanelLiv
         showPing = prefs.getBoolean("${prefix}lm_ping", false),
         showBattery = prefs.getBoolean("${prefix}lm_battery", false),
         showProfile = prefs.getBoolean("${prefix}lm_profile", false),
+        showApi = prefs.getBoolean("${prefix}lm_api", false),
         opacity = prefs.getInt("${prefix}lm_opacity", 92).coerceIn(40, 100),
         scalePercent = prefs.getInt("${prefix}lm_scale", 100).coerceIn(75, 140),
         tempSource = prefs.getString("${prefix}lm_temp_src", "soc") ?: "soc"
@@ -64,6 +66,7 @@ fun saveLiveMonitorState(
     editor.putBoolean("${prefix}lm_ping", state.showPing)
     editor.putBoolean("${prefix}lm_battery", state.showBattery)
     editor.putBoolean("${prefix}lm_profile", state.showProfile)
+    editor.putBoolean("${prefix}lm_api", state.showApi)
     editor.putInt("${prefix}lm_opacity", state.opacity)
     editor.putInt("${prefix}lm_scale", state.scalePercent)
     editor.putString("${prefix}lm_temp_src", state.tempSource)

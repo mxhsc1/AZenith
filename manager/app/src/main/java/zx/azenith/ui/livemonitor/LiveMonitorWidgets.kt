@@ -252,6 +252,7 @@ fun LiveMonitorSubscreen(
             "temp" to "Temperature",
             "ping" to "Network ping",
             "battery" to "Battery level",
+            "api" to "Graphics API",
             "profile" to "Active profile"
         )
     }
@@ -383,6 +384,7 @@ fun LiveMonitorSubscreen(
                                 "ping" -> lm.showPing
                                 "battery" -> lm.showBattery
                                 "profile" -> lm.showProfile
+                                "api" -> lm.showApi
                                 else -> false
                             }
 
@@ -487,6 +489,7 @@ fun LiveMonitorSubscreen(
         val tempSources = listOf(
             "soc" to "SOC / System",
             "battery" to "Battery",
+            "api" to "Graphics API",
             "cpu" to "CPU",
             "gpu" to "GPU",
             "skin" to "Skin / Screen"
