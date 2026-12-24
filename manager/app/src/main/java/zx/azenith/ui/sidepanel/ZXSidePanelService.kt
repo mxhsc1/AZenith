@@ -2108,6 +2108,8 @@ class ZXSidePanelService : Service(), LifecycleOwner, ViewModelStoreOwner, Saved
                             // Keep the panel itself out of the video.
                             withContext(Dispatchers.Main) { collapsePanel() }
                             delay(400)
+                            // The capture handshake takes focus for a moment; keep the panel.
+                            floatingTeardownGraceUntilMs = System.currentTimeMillis() + 5_000L
                         }
                         panelActions.toggleRecording()
                     }

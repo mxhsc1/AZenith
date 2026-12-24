@@ -21,6 +21,7 @@ import com.topjohnwu.superuser.Shell
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import zx.azenith.ui.record.ScreenRecordService
 import zx.azenith.ui.util.ConfigUtils
 
 private const val APPLIED_DND = "zx_applied_dnd"
@@ -224,7 +225,7 @@ class ZXSidePanelActions(
         if (now - toolsCheckedAtMs < 3_000L) return
         toolsCheckedAtMs = now
         if (recordPid.isNotEmpty() && !isScreenRecord(recordPid)) forgetRecording()
-        setTool("record", recordPid.isNotEmpty())
+        setTool("record", isRecording)
         setTool("bypass_charging", ConfigUtils.load().standbyChg)
     }
 
@@ -239,7 +240,9 @@ class ZXSidePanelActions(
         return "Screenshot saved to Pictures/Screenshots"
     }
 
-    val isRecording get() = recordPid.isNotEmpty()
+    val isRecording get() = ScreenRecordService.isActive || recordPid.isNotEmpty()
+
+    private val recordLock = Any()
 
     /** Guards against a recycled pid before signalling or trusting it. */
     private fun isScreenRecord(pid: String) =
@@ -258,9 +261,33 @@ class ZXSidePanelActions(
         return pid.takeIf { isScreenRecord(it) }
     }
 
-    @Synchronized
+    /** Records with app audio, falling back to a silent screenrecord. */
     fun toggleRecording(): String {
-        if (recordPid.isNotEmpty()) return stopRecording()
+        return synchronized(recordLock) {
+            if (isRecording) return stopRecording()
+            // Root grants what the capture needs, so Android shows no dialog.
+            sh("pm grant $ownPackage android.permission.RECORD_AUDIO")
+            sh("appops set $ownPackage PROJECT_MEDIA allow")
+            ScreenRecordService.state = ScreenRecordService.State.STARTING
+            sh("am start -n $ownPackage/zx.azenith.ui.record.ScreenRecordConsentActivity")
+            var waited = 0
+            while (ScreenRecordService.state == ScreenRecordService.State.STARTING && waited < 8_000) {
+                Thread.sleep(100)
+                waited += 100
+            }
+            sh("appops set $ownPackage PROJECT_MEDIA default")
+            when (ScreenRecordService.state) {
+                ScreenRecordService.State.RECORDING -> {
+                    setTool("record", true)
+                    "Recording with system audio"
+                }
+                ScreenRecordService.State.STARTING -> "Screen capture did not start yet"
+                else -> startSilentRecording()
+            }
+        }
+    }
+
+    private fun startSilentRecording(): String {
         val file = "/sdcard/Movies/AZenith_${stamp()}.mp4"
         sh("mkdir -p /sdcard/Movies")
         // Time limit 0 (no limit) needs Android 14; older versions stop at 3 minutes.
@@ -269,23 +296,34 @@ class ZXSidePanelActions(
         recordPid = pid
         prefs.edit().putString(RECORD_PID, pid).putString(RECORD_FILE, file).apply()
         setTool("record", true)
-        return "Recording started (no audio)"
+        return "Audio capture failed, recording video only"
     }
 
-    @Synchronized
     fun stopRecording(): String {
-        if (recordPid.isEmpty()) return "Not recording"
-        val file = prefs.getString(RECORD_FILE, "").orEmpty()
-        if (isScreenRecord(recordPid)) {
-            // SIGINT lets screenrecord finish writing the MP4.
-            sh("kill -INT $recordPid; i=0; while [ -d /proc/$recordPid ] && [ \$i -lt 30 ]; do sleep 0.1; i=$((i+1)); done")
+        return synchronized(recordLock) {
+            if (ScreenRecordService.isActive) {
+                ScreenRecordService.stop()
+                var waited = 0
+                while (ScreenRecordService.isActive && waited < 6_000) {
+                    Thread.sleep(100)
+                    waited += 100
+                }
+                setTool("record", false)
+                return if (ScreenRecordService.lastSaved) "Recording saved to Movies" else "Recording could not be saved"
+            }
+            if (recordPid.isEmpty()) return "Not recording"
+            val file = prefs.getString(RECORD_FILE, "").orEmpty()
+            if (isScreenRecord(recordPid)) {
+                // SIGINT lets screenrecord finish writing the MP4.
+                sh("kill -INT $recordPid; i=0; while [ -d /proc/$recordPid ] && [ \$i -lt 30 ]; do sleep 0.1; i=$((i+1)); done")
+            }
+            if (file.isNotEmpty()) {
+                sh("am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file://$file")
+            }
+            forgetRecording()
+            setTool("record", false)
+            return "Recording saved to Movies"
         }
-        if (file.isNotEmpty()) {
-            sh("am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file://$file")
-        }
-        forgetRecording()
-        setTool("record", false)
-        return "Recording saved to Movies"
     }
 
     /**
