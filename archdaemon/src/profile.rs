@@ -459,7 +459,7 @@ pub fn apply_prelaunch_game(ctx: &mut DaemonContext, pkg: &str) {
 
     // 1. Apply per-app renderer & resolution downscale BEFORE the process spawns
     //    so Android starts the activity with the target HWUI backend and game mode
-    //    directly without needing `restart_target_app_inner`.
+    //    directly, with no restart needed.
     if !IS_DEFAULT!(ctx.opts_renderer()) {
         let renderer = ctx.opts_renderer().to_string();
         let changed = crate::config::rendering::apply_smart_renderer(

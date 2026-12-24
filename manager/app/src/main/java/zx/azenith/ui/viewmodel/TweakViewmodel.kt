@@ -104,8 +104,6 @@ class TweakViewModel : ViewModel() {
     var currentRefreshRate by mutableStateOf<Int?>(null)
     var thermalState by mutableStateOf<Boolean?>(null)
 
-    var memoryTuneState by mutableStateOf<Boolean?>(null)
-    var netPresetsState by mutableStateOf<Boolean?>(null)
     var touchPresetState by mutableStateOf<Boolean?>(null)
     var stopThrottleState by mutableStateOf<Boolean?>(null)
     
@@ -317,8 +315,6 @@ class TweakViewModel : ViewModel() {
                 dndState = cfg.dnd
                 fstrimState = cfg.fstrim
                 thermalState = cfg.thermalcore
-                memoryTuneState = cfg.memoryTune
-                netPresetsState = cfg.netPresets
                 touchPresetState = cfg.touchPreset
                 stopThrottleState = cfg.stopThrottle
 
@@ -583,23 +579,6 @@ class TweakViewModel : ViewModel() {
         appPriorState = checked
         viewModelScope.launch(Dispatchers.IO) {
             ConfigUtils.setBool("app_priority", checked)
-        }
-    }
-
-    fun updateMemoryTune(checked: Boolean) {
-        memoryTuneState = checked
-        viewModelScope.launch(Dispatchers.IO) {
-            ConfigUtils.setBool("memory_tune", checked)
-            // The daemon swaps the saved I/O schedulers; show the new ones.
-            delay(2000)
-            loadIOSchedulersInternal()
-        }
-    }
-
-    fun updateNetPresets(checked: Boolean) {
-        netPresetsState = checked
-        viewModelScope.launch(Dispatchers.IO) {
-            ConfigUtils.setBool("net_presets", checked)
         }
     }
 

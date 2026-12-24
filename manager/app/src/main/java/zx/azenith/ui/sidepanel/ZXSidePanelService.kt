@@ -651,7 +651,15 @@ class ZXSidePanelService : Service(), LifecycleOwner, ViewModelStoreOwner, Saved
     }
 
     override fun onDestroy() {
-        if (checkRootGranted()) Thread { runCatching { panelActions.sync(null) } }.start()
+        if (checkRootGranted()) {
+            Thread {
+                runCatching {
+                    // Nothing could stop a recording once the panel is gone.
+                    if (panelActions.isRecording) panelActions.stopRecording()
+                    panelActions.sync(null)
+                }
+            }.start()
+        }
         isServiceActive = false
         unregisterHardwareSyncObservers()
         stopFpsChoreographer()
@@ -2082,11 +2090,7 @@ class ZXSidePanelService : Service(), LifecycleOwner, ViewModelStoreOwner, Saved
         return if (mb >= 1024) String.format(Locale.US, "%.1f GB", mb / 1024.0) else "$mb MB"
     }
 
-    /**
-     * Real memory cleanup: kills the cached background processes (`am kill-all`, the foreground game and
-     * running services are left alone) and reports how much available memory actually changed.
-     */
-    private val panelActions by lazy { ZXSidePanelActions(panelState, prefs) }
+    private val panelActions by lazy { ZXSidePanelActions(panelState, prefs, packageName) }
 
     private fun runQuickTool(toolId: String) {
         serviceScope.launch(Dispatchers.IO) {
@@ -2099,7 +2103,14 @@ class ZXSidePanelService : Service(), LifecycleOwner, ViewModelStoreOwner, Saved
                         delay(600)
                         panelActions.screenshot()
                     }
-                    "record" -> panelActions.toggleRecording()
+                    "record" -> {
+                        if (!panelActions.isRecording) {
+                            // Keep the panel itself out of the video.
+                            withContext(Dispatchers.Main) { collapsePanel() }
+                            delay(400)
+                        }
+                        panelActions.toggleRecording()
+                    }
                     "bypass_charging" -> panelActions.toggleStandbyCharge()
                     else -> return@launch
                 }
@@ -2108,6 +2119,7 @@ class ZXSidePanelService : Service(), LifecycleOwner, ViewModelStoreOwner, Saved
         }
     }
 
+    /** Frees memory and reports how much available memory actually changed. */
     private fun cleanMemory() {
         serviceScope.launch(Dispatchers.IO) {
             var message = "Memory cleanup failed"
@@ -2116,16 +2128,16 @@ class ZXSidePanelService : Service(), LifecycleOwner, ViewModelStoreOwner, Saved
                     message = "Memory cleanup needs root access"
                 } else {
                     val before = readAvailableMemKb()
-                    val result = Shell.cmd("am kill-all").exec()
+                    val stopped = panelActions.freeMemory(activeGamePackage)
                     // give the kernel a moment to take the pages back before measuring again
                     delay(1500)
                     val after = readAvailableMemKb()
-                    message = if (!result.isSuccess || before < 0 || after < 0) {
+                    message = if (stopped < 0 || before < 0 || after < 0) {
                         "Memory cleanup failed"
                     } else {
                         val freedKb = after - before
                         if (freedKb >= 1024) {
-                            "Freed ${formatMemKb(freedKb)} — ${formatMemKb(after)} available"
+                            "Freed ${formatMemKb(freedKb)} ($stopped apps stopped) — ${formatMemKb(after)} available"
                         } else {
                             "Nothing more to free — ${formatMemKb(after)} available"
                         }

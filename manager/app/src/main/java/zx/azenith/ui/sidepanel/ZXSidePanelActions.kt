@@ -28,6 +28,11 @@ private const val APPLIED_GESTURES = "zx_applied_gestures"
 private const val APPLIED_BRIGHTNESS = "zx_applied_brightness_mode"
 private const val APPLIED_WIFI = "zx_applied_wifi_ll"
 private const val APPLIED_COLOR = "zx_applied_color"
+private const val RECORD_PID = "zx_record_pid"
+private const val RECORD_FILE = "zx_record_file"
+
+/** oom_score_adj of a plain background service; anything below is in use. */
+private const val SERVICE_ADJ = 500
 
 /**
  * Makes the side panel switches act on the system. Everything changed for a
@@ -38,12 +43,15 @@ private const val APPLIED_COLOR = "zx_applied_color"
  */
 class ZXSidePanelActions(
     private val state: ZXSidePanelStateHolder,
-    private val prefs: SharedPreferences
+    private val prefs: SharedPreferences,
+    private val ownPackage: String
 ) {
-    private var recordPid = ""
+    private var recordPid = prefs.getString(RECORD_PID, "").orEmpty()
     private var apiPackage = ""
     private var apiCheckedAtMs = 0L
-    private var bypassCheckedAtMs = 0L
+    private var toolsCheckedAtMs = 0L
+    private var callCheckedAtMs = 0L
+    private var userOwnsDnd = false
 
     private fun sh(command: String): String =
         Shell.cmd(command).exec().out.joinToString("\n").trim()
@@ -67,9 +75,14 @@ class ZXSidePanelActions(
 
     private fun dnd(want: Boolean) {
         val applied = prefs.getBoolean(APPLIED_DND, false)
-        if (want && !applied) {
-            // Leave a Do Not Disturb the user switched on themselves alone.
-            if (sh("settings get global zen_mode") != "0") return
+        if (!want) userOwnsDnd = false
+        if (want && !applied && !userOwnsDnd) {
+            // Leave a Do Not Disturb the user switched on themselves alone,
+            // and do not ask again until this game is left.
+            if (sh("settings get global zen_mode") != "0") {
+                userOwnsDnd = true
+                return
+            }
             sh("cmd notification set_dnd priority")
             prefs.edit().putBoolean(APPLIED_DND, true).apply()
         } else if (!want && applied) {
@@ -109,6 +122,10 @@ class ZXSidePanelActions(
     }
 
     private fun rejectRingingCall() {
+        // dumpsys is costly and a call rings for many seconds.
+        val now = System.currentTimeMillis()
+        if (now - callCheckedAtMs < 2_000L) return
+        callCheckedAtMs = now
         if (sh("dumpsys telephony.registry | grep mCallState").contains("mCallState=1")) {
             sh("input keyevent KEYCODE_ENDCALL")
         }
@@ -175,7 +192,9 @@ class ZXSidePanelActions(
         }
         if (state.graphicsApi == "Vulkan API") return
         val now = System.currentTimeMillis()
-        if (now - apiCheckedAtMs < 5_000L) return
+        // A GL result can still turn into Vulkan later, but rarely does.
+        val interval = if (state.graphicsApi.isEmpty()) 5_000L else 30_000L
+        if (now - apiCheckedAtMs < interval) return
         apiCheckedAtMs = now
         var current = ""
         var vulkan = false
@@ -201,16 +220,12 @@ class ZXSidePanelActions(
     }
 
     private fun refreshTools() {
-        // screenrecord ends by itself after its time limit.
-        if (recordPid.isNotEmpty() && !Shell.cmd("kill -0 $recordPid").exec().isSuccess) {
-            recordPid = ""
-        }
-        setTool("record", recordPid.isNotEmpty())
         val now = System.currentTimeMillis()
-        if (now - bypassCheckedAtMs >= 3_000L) {
-            bypassCheckedAtMs = now
-            setTool("bypass_charging", ConfigUtils.load().standbyChg)
-        }
+        if (now - toolsCheckedAtMs < 3_000L) return
+        toolsCheckedAtMs = now
+        if (recordPid.isNotEmpty() && !isScreenRecord(recordPid)) forgetRecording()
+        setTool("record", recordPid.isNotEmpty())
+        setTool("bypass_charging", ConfigUtils.load().standbyChg)
     }
 
     private fun stamp() = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
@@ -224,20 +239,90 @@ class ZXSidePanelActions(
         return "Screenshot saved to Pictures/Screenshots"
     }
 
+    val isRecording get() = recordPid.isNotEmpty()
+
+    /** Guards against a recycled pid before signalling or trusting it. */
+    private fun isScreenRecord(pid: String) =
+        sh("cat /proc/$pid/comm 2>/dev/null") == "screenrecord"
+
+    private fun forgetRecording() {
+        recordPid = ""
+        prefs.edit().remove(RECORD_PID).remove(RECORD_FILE).apply()
+    }
+
+    /** Starts screenrecord detached and returns its pid if it stays up. */
+    private fun startRecorder(options: String, file: String): String? {
+        val pid = sh("screenrecord $options $file >/dev/null 2>&1 & echo $!")
+        if (pid.toIntOrNull() == null) return null
+        Thread.sleep(400)
+        return pid.takeIf { isScreenRecord(it) }
+    }
+
     @Synchronized
     fun toggleRecording(): String {
-        if (recordPid.isNotEmpty()) {
-            sh("kill -INT $recordPid")
-            recordPid = ""
-            setTool("record", false)
-            return "Recording saved to Movies"
-        }
+        if (recordPid.isNotEmpty()) return stopRecording()
         val file = "/sdcard/Movies/AZenith_${stamp()}.mp4"
-        val pid = sh("mkdir -p /sdcard/Movies; screenrecord $file >/dev/null 2>&1 & echo $!")
-        if (pid.toIntOrNull() == null) return "Screen recording failed"
+        sh("mkdir -p /sdcard/Movies")
+        // Time limit 0 (no limit) needs Android 14; older versions stop at 3 minutes.
+        val pid = startRecorder("--time-limit 0", file) ?: startRecorder("", file)
+            ?: return "Screen recording failed"
         recordPid = pid
+        prefs.edit().putString(RECORD_PID, pid).putString(RECORD_FILE, file).apply()
         setTool("record", true)
-        return "Recording started (no audio, 3 minute limit)"
+        return "Recording started (no audio)"
+    }
+
+    @Synchronized
+    fun stopRecording(): String {
+        if (recordPid.isEmpty()) return "Not recording"
+        val file = prefs.getString(RECORD_FILE, "").orEmpty()
+        if (isScreenRecord(recordPid)) {
+            // SIGINT lets screenrecord finish writing the MP4.
+            sh("kill -INT $recordPid; i=0; while [ -d /proc/$recordPid ] && [ \$i -lt 30 ]; do sleep 0.1; i=$((i+1)); done")
+        }
+        if (file.isNotEmpty()) {
+            sh("am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file://$file")
+        }
+        forgetRecording()
+        setTool("record", false)
+        return "Recording saved to Movies"
+    }
+
+    /**
+     * Stops background apps, then drops cached processes. Only third-party apps
+     * with every process at background-service priority or lower are stopped,
+     * so music, downloads and anything on screen keep running. Returns the
+     * number of apps stopped, or -1 if the cleanup could not run.
+     */
+    fun freeMemory(game: String?): Int {
+        val keep = mutableSetOf(ownPackage)
+        game?.let { keep.add(it) }
+        keep.add(sh("settings get secure default_input_method").substringBefore('/'))
+        keep.add(
+            sh("cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME")
+                .substringAfterLast('\n').substringBefore('/')
+        )
+        val thirdParty = sh("pm list packages -3").lineSequence()
+            .map { it.removePrefix("package:").trim() }
+            .toHashSet()
+        val adjByPid = HashMap<String, Int>()
+        sh("grep -H . /proc/[0-9]*/oom_score_adj 2>/dev/null").lineSequence().forEach { line ->
+            val value = line.substringAfterLast(':').trim().toIntOrNull()
+            if (value != null) adjByPid[line.substringAfter("/proc/").substringBefore('/')] = value
+        }
+        val lowestAdj = HashMap<String, Int>()
+        sh("ps -A -o PID,NAME").lineSequence().forEach { line ->
+            val row = line.trim()
+            val pkg = row.substringAfter(' ').trim().substringBefore(':')
+            val adj = adjByPid[row.substringBefore(' ')]
+            if (adj != null && pkg in thirdParty) {
+                lowestAdj[pkg] = minOf(adj, lowestAdj[pkg] ?: adj)
+            }
+        }
+        val idle = lowestAdj.filter { it.value >= SERVICE_ADJ && it.key !in keep }.keys
+        // stop-app exists from Android 14; unlike force-stop it keeps alarms and jobs.
+        if (idle.isNotEmpty()) sh(idle.joinToString("; ") { "cmd activity stop-app $it" })
+        return if (Shell.cmd("am kill-all").exec().isSuccess) idle.size else -1
     }
 
     fun toggleStandbyCharge(): String {

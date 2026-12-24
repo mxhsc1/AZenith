@@ -4,6 +4,41 @@ use crate::utils::logging::{log_debug, log_info};
 use std::collections::HashSet;
 use std::process::Command;
 
+fn command_line(program: &str, args: &[&str]) -> Option<String> {
+    let out = Command::new(program).args(args).output().ok()?;
+    let line = String::from_utf8_lossy(&out.stdout).lines().last()?.trim().to_string();
+    Some(line)
+}
+
+/// Packages that must survive a background clear: the game being launched
+/// (it may not be visible yet), the keyboard, the launcher and AZenith itself.
+fn protected_packages() -> HashSet<String> {
+    let mut keep = HashSet::new();
+    keep.insert("zx.azenith".to_string());
+
+    if let Ok(info) = std::fs::read_to_string("/data/adb/.config/AZenith/API/gameinfo") {
+        if let Some(pkg) = info.split_whitespace().next() {
+            keep.insert(pkg.to_string());
+        }
+    }
+
+    let ime = command_line("settings", &["get", "secure", "default_input_method"]);
+    let home = command_line(
+        "cmd",
+        &[
+            "package", "resolve-activity", "--brief",
+            "-a", "android.intent.action.MAIN",
+            "-c", "android.intent.category.HOME",
+        ],
+    );
+    for component in [ime, home].into_iter().flatten() {
+        if let Some((pkg, _)) = component.split_once('/') {
+            keep.insert(pkg.to_string());
+        }
+    }
+    keep
+}
+
 /// Force-stop every package that is not visible in any window.
 pub fn clear_background_apps() {
     // Run dumpsys window displays
@@ -41,8 +76,10 @@ pub fn clear_background_apps() {
 
     let exclude = ["com.android.systemui", "com.android.settings", "android", "system"];
 
+    let protected = protected_packages();
+
     for pkg in invisible_pkgs {
-        if visible_pkgs.contains(&pkg) {
+        if visible_pkgs.contains(&pkg) || protected.contains(&pkg) {
             continue;
         }
 

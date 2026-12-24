@@ -95,6 +95,8 @@ private val PREFS_ROW_ITEMS: Map<String, Int> = mapOf(
     "prefs.gpu_mali" to 2,
     "prefs.jit" to 2,
     "prefs.logd" to 2,
+    "prefs.memory_tune" to 2,
+    "prefs.net_presets" to 2,
     "prefs.sched_tunes" to 2,
     "prefs.section" to 1,
     "prefs.sfl" to 2,
@@ -135,6 +137,8 @@ fun PreferenceTweakScreen(navController: NavController) {
     var DTraces by remember { mutableStateOf<Boolean?>(null) }
     var dlogcat by remember { mutableStateOf<Boolean?>(null) }
     var distherm by remember { mutableStateOf<Boolean?>(null) }
+    var memoryTune by remember { mutableStateOf(false) }
+    var netPresets by remember { mutableStateOf(false) }
 
     // Load all properties asynchronously - skeleton shows immediately while loading
     LaunchedEffect(Unit) {
@@ -150,6 +154,8 @@ fun PreferenceTweakScreen(navController: NavController) {
         waltTunes = cfg.walttunes
         DTraces = cfg.disableTrace
         dlogcat = cfg.killLogd
+        memoryTune = cfg.memoryTune
+        netPresets = cfg.netPresets
         distherm = cfg.disableThermal
 
         // Capture baselines after all values are loaded
@@ -394,6 +400,38 @@ fun PreferenceTweakScreen(navController: NavController) {
                                                 distherm = isChecked
                                                 ConfigUtils.setBool("disable_thermal", isChecked)
                                                 RebootManager.checkAgainstBaseline("pref_DThermal", isChecked)
+                                            }
+                                        }
+                                    )
+                                }
+                            }
+                            add {
+                                JumpRow(activeId = jumpPulse, entryId = "prefs.memory_tune") {
+                                    ExpressiveSwitchItem(
+                                        icon = Icons.Rounded.Memory,
+                                        title = stringResource(R.string.memory_tuning),
+                                        summary = stringResource(R.string.memory_tuning_desc),
+                                        checked = memoryTune,
+                                        onCheckedChange = { isChecked ->
+                                            memoryTune = isChecked
+                                            coroutineScope.launch(Dispatchers.IO) {
+                                                ConfigUtils.setBool("memory_tune", isChecked)
+                                            }
+                                        }
+                                    )
+                                }
+                            }
+                            add {
+                                JumpRow(activeId = jumpPulse, entryId = "prefs.net_presets") {
+                                    ExpressiveSwitchItem(
+                                        icon = Icons.Rounded.Wifi,
+                                        title = stringResource(R.string.net_presets),
+                                        summary = stringResource(R.string.net_presets_desc),
+                                        checked = netPresets,
+                                        onCheckedChange = { isChecked ->
+                                            netPresets = isChecked
+                                            coroutineScope.launch(Dispatchers.IO) {
+                                                ConfigUtils.setBool("net_presets", isChecked)
                                             }
                                         }
                                     )

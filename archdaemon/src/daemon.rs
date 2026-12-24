@@ -16,10 +16,7 @@
 
 use crate::sysprop::set;
 use crate::fileops;use crate::bypass::handle_dynamic_bypass;
-use crate::config::resolution::{
-    apply_resolution_target, probe_game_capability, restore_resolution_target,
-};
-use crate::config::rendering::apply_smart_renderer;
+use crate::config::resolution::{probe_game_capability, restore_resolution_target};
 use crate::core::{
     DaemonContext, ProfileMode,
     DAEMON_MODES, JAVA_LOCK_PIPE_WRITE, JAVA_LOCK_PIPE_READ,
@@ -500,40 +497,17 @@ pub fn main_daemon() -> c_int {
             }
 
             if !ctx.render.has_applied_renderer {
-                let mut renderer_changed = false;
-                if !IS_DEFAULT!(ctx.opts_renderer()) {
-                    let renderer = ctx.opts_renderer().to_string();
-                    renderer_changed = apply_smart_renderer(
-                        &renderer,
-                        &mut ctx.profile.saved_renderer,
-                        &mut ctx.profile.saved_sys_renderer,
-                    );
-                    if renderer_changed {
-                        ctx.config.renderer = renderer;
-                    }
-                }
-
-                let mut reso_changed = false;
-                if !IS_DEFAULT!(ctx.opts_resolution_downscale()) {
-                    let downscale = ctx.opts_resolution_downscale().to_string();
-                    let fps = ctx.opts_resolution_fps().to_string();
-                    reso_changed = apply_resolution_target(
-                        &mut ctx,
-                        &gs,
-                        &downscale,
-                        &fps,
+                // The game is already running here. Changing its renderer or
+                // resolution scale now needs a force-stop and relaunch, so both
+                // are applied only by the Game Space prelaunch, before the
+                // process exists.
+                if !IS_DEFAULT!(ctx.opts_renderer()) || !IS_DEFAULT!(ctx.opts_resolution_downscale()) {
+                    log_info!(
+                        "render",
+                        "pkg={} already running, renderer/resolution override skipped (launch from Game Space to apply)",
+                        gs
                     );
                 }
-
-                if renderer_changed || reso_changed {
-                    ctx.render.is_restarting_renderer = true;
-                    restart_target_app_inner(&gs);
-                    ctx.render.is_restarting_renderer = false;
-                    ctx.game.game_pids = [0; crate::core::MAX_GAME_PIDS];
-                    ctx.game.game_pid_count = 0;
-                    ctx.pid_retries = 0;
-                }
-
                 ctx.render.has_applied_renderer = true;
             }
 
@@ -622,11 +596,6 @@ pub fn main_daemon() -> c_int {
         unsafe { libc::close(inotify_fd) };
     }
     0
-}
-
-fn restart_target_app_inner(pkg: &str) {
-    crate::util::restart_target_app(pkg);
-    // Note: util::restart_target_app already sleeps 700ms, no additional sleep needed
 }
 
 fn java_lock_watcher(lock_path: String, pipe_write: i32) {

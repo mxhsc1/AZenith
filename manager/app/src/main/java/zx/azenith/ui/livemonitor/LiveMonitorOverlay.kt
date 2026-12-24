@@ -127,7 +127,7 @@ fun FloatingMonitorPill(
                     if (cfg.showPing) add(Triple("PING", "${state.pingMs}ms", scheme.primary))
                     if (cfg.showBattery) add(Triple("BAT", "${state.batteryLevel}%", scheme.onSurface))
                     if (cfg.showApi && state.graphicsApi.isNotEmpty()) {
-                        add(Triple("API", state.graphicsApi.removeSuffix(" API"), scheme.secondary))
+                        add(Triple("API", state.graphicsApi.removeSuffix(" API"), scheme.onSurface))
                     }
                     if (cfg.showProfile) add(Triple("MODE", state.currentProfileDisplayName, scheme.tertiary))
                 }
@@ -200,7 +200,7 @@ fun FloatingMonitorPill(
                     if (cfg.showTemp) add("$tempLabel${state.tempCelsius}°C" to scheme.secondary)
                     if (cfg.showPing) add("${state.pingMs}ms" to scheme.onSurface)
                     if (cfg.showBattery) add("BAT ${state.batteryLevel}%" to scheme.onSurfaceVariant)
-                    if (cfg.showApi && state.graphicsApi.isNotEmpty()) add(state.graphicsApi to scheme.secondary)
+                    if (cfg.showApi && state.graphicsApi.isNotEmpty()) add(state.graphicsApi to scheme.onSurface)
                     if (cfg.showProfile) {
                         val modeShort = when (state.currentProfileCode) {
                             "1" -> if (state.isLiteMode) "Lite" else "Perf"
@@ -418,7 +418,7 @@ fun FloatingMonitorPill(
                             Text(
                                 text = state.graphicsApi,
                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                                color = scheme.secondary,
+                                color = scheme.onSurface,
                                 maxLines = 1,
                                 softWrap = false
                             )

@@ -266,22 +266,6 @@ object SearchIndex {
             target = SearchTarget.Pager("tweaks")
         ),
         SearchEntry(
-            id = "tweaks.memory_tune",
-            titleRes = R.string.memory_tuning,
-            summaryRes = R.string.memory_tuning_desc,
-            icon = Icons.Rounded.Memory,
-            group = SearchGroup.Tweaks,
-            target = SearchTarget.Pager("tweaks")
-        ),
-        SearchEntry(
-            id = "tweaks.net_presets",
-            titleRes = R.string.net_presets,
-            summaryRes = R.string.net_presets_desc,
-            icon = Icons.Rounded.Wifi,
-            group = SearchGroup.Tweaks,
-            target = SearchTarget.Pager("tweaks")
-        ),
-        SearchEntry(
             id = "tweaks.fstrim",
             titleRes = R.string.trim_filesystem,
             summaryRes = R.string.trim_filesystem_desc,
@@ -688,6 +672,22 @@ object SearchIndex {
             titleRes = R.string.disable_thermals,
             summaryRes = R.string.disable_thermals_desc,
             icon = Icons.Rounded.Thermostat,
+            group = SearchGroup.Prefs,
+            target = SearchTarget.Route("preferenced")
+        ),
+        SearchEntry(
+            id = "prefs.memory_tune",
+            titleRes = R.string.memory_tuning,
+            summaryRes = R.string.memory_tuning_desc,
+            icon = Icons.Rounded.Memory,
+            group = SearchGroup.Prefs,
+            target = SearchTarget.Route("preferenced")
+        ),
+        SearchEntry(
+            id = "prefs.net_presets",
+            titleRes = R.string.net_presets,
+            summaryRes = R.string.net_presets_desc,
+            icon = Icons.Rounded.Wifi,
             group = SearchGroup.Prefs,
             target = SearchTarget.Route("preferenced")
         ),
